@@ -3,8 +3,8 @@ import unittest
 import numpy as np
 from shapely.geometry import LineString, Point, box
 
-from navlab.swept_disc import SweptDisc
-from navlab.worlds import RADIUS
+from navlab.environment.swept_disc import SweptDisc
+from navlab.environment.worlds import RADIUS
 
 
 class SweptDiscTests(unittest.TestCase):

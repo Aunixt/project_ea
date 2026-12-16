@@ -6,9 +6,12 @@ from unittest.mock import patch
 import numpy as np
 from shapely.geometry import LineString, box
 
-from navlab.rrt_connect import PlanningFailure, PurePursuit, RRTParameters, _shortcut, rrt_connect
-from navlab.swept_disc import SweptDisc
-from navlab.worlds import Scene, generate
+from navlab.methods import PlanningFailure
+from navlab.methods.rrt_connect.parameters import RRTParameters
+from navlab.methods.rrt_connect.planner import _shortcut, rrt_connect
+from navlab.methods.rrt_connect.tracker import PurePursuit
+from navlab.environment.swept_disc import SweptDisc
+from navlab.environment.worlds import Scene, generate
 
 
 class RRTConnectTests(unittest.TestCase):
@@ -25,8 +28,8 @@ class RRTConnectTests(unittest.TestCase):
         np.testing.assert_allclose(rrt_connect(scene), [[2., 10.], [18., 10.]])
 
     def test_offset_passage_in_both_directions(self):
-        from navlab.runner import run
-        from navlab.third_experiment import verify_trace
+        from navlab.evaluation.runner import run
+        from navlab.evaluation.third_experiment import verify_trace
 
         # The start-goal line misses the narrow band available to the center.
         passages = [
@@ -110,8 +113,8 @@ class RRTConnectTests(unittest.TestCase):
         np.testing.assert_allclose(controller._brake(np.array([0.1, -0.2])), [0, 0])
 
     def test_runner_integration_without_dwa_or_astar(self):
-        from navlab.runner import run
-        from navlab.third_experiment import verify_trace
+        from navlab.evaluation.runner import run
+        from navlab.evaluation.third_experiment import verify_trace
         scene = Scene("smoke", 1, [2., 2., 0.], [4., 2., 0.], [])
         with tempfile.TemporaryDirectory() as directory, \
                 patch("navlab.methods.astar_dwa.build", side_effect=AssertionError("A* called")), \
@@ -122,7 +125,7 @@ class RRTConnectTests(unittest.TestCase):
 
     def test_compare_with_different_parameter_types(self):
         import csv
-        from navlab import runner
+        from navlab.evaluation import runner
         with tempfile.TemporaryDirectory() as directory, \
                 patch.object(runner, "KINDS", ("narrow",)), patch.object(runner, "SEEDS", [13]):
             output = Path(directory)/"paired"
@@ -136,8 +139,8 @@ class RRTConnectTests(unittest.TestCase):
             self.assertEqual(rrt["seed"], dwa["seed"])
 
     def test_planning_failure_is_saved(self):
-        from navlab.runner import run
-        from navlab.third_experiment import verify_trace
+        from navlab.evaluation.runner import run
+        from navlab.evaluation.third_experiment import verify_trace
         scene = Scene("blocked_test", 0, [2., 10., 0.], [18., 10., 0.], [[10., 10., 1., 20.]])
         with tempfile.TemporaryDirectory() as directory:
             row = run(scene, "rrt_connect", RRTParameters(max_iterations=20), directory)
@@ -146,8 +149,8 @@ class RRTConnectTests(unittest.TestCase):
             verify_trace(scene, row, Path(directory)/(row["trace_id"]+".npz"))
 
     def test_tracking_stays_near_polyline_with_initial_heading_error(self):
-        from navlab.runner import run
-        from navlab.third_experiment import verify_trace
+        from navlab.evaluation.runner import run
+        from navlab.evaluation.third_experiment import verify_trace
         scene = Scene("corridor_test", 42, [2., 2., np.pi/4], [8., 2., 0.],
                       [[4.5, 2.8, 4., 0.4]])
         with tempfile.TemporaryDirectory() as directory:
@@ -157,15 +160,15 @@ class RRTConnectTests(unittest.TestCase):
             verify_trace(scene, row, Path(directory)/(row["trace_id"]+".npz"))
 
     def test_atomic_csv_retries_transient_windows_lock(self):
-        from navlab.runner import write_csv
+        from navlab.evaluation.runner import write_csv
         with tempfile.TemporaryDirectory() as directory, \
-                patch("navlab.runner.sleep"), \
+                patch("navlab.evaluation.runner.sleep"), \
                 patch("pathlib.Path.replace", side_effect=[PermissionError("sharing"), None]) as replace:
             write_csv([{"value": 1}], Path(directory)/"episodes.csv")
             self.assertEqual(replace.call_count, 2)
 
     def test_unknown_method_fails_explicitly(self):
-        from navlab.runner import run
+        from navlab.evaluation.runner import run
         with self.assertRaisesRegex(ValueError, "Unknown"):
             run(generate("narrow", 13), "typo", RRTParameters(), "unused")
 

@@ -132,7 +132,7 @@ NPZ 可以用 `numpy.load` 读取，`states` 为 `[x,y,theta]`，包含初始状
 
 ## 第三种方法：RRT-Connect + Pure Pursuit
 
-算法通过 [独立模块](navlab/methods/rrt_connect.py) 接入。可运行 `python run.py compare --methods dwa rrt_connect --algorithm-seed 0 --output results/runs/dwa_rrt_01` 在同样的 30 张地图上做一次对比。APF 由对应同学独立接入，当前分支不含 APF 实现。
+算法通过 [独立模块](navlab/methods/rrt_connect/__init__.py) 接入。可运行 `python run.py compare --methods dwa rrt_connect --algorithm-seed 0 --output results/runs/dwa_rrt_01` 在同样的 30 张地图上做一次对比。APF 由对应同学独立接入，当前分支不含 APF 实现。
 
 仓库保留下面两个 `_v2` 正式实验的源码快照、逐次 CSV、轨迹和复核脚本。早期中断记录、试跑和首轮优化目录仅在原开发机归档。下列历史结果与源码快照对应，重构后复跑请使用新目录。
 
@@ -167,7 +167,7 @@ NPZ 可以用 `numpy.load` 读取，`states` 为 `[x,y,theta]`，包含初始状
 
 巡航速度仍为 `0.8 m/s`，`0 <= v <= 1 m/s`，`|omega| <= 1.5 rad/s`，加速度上限 `1.5 m/s²` 和 `3 rad/s²`，`dt=0.1 s`。距目标小于 `0.3 m` 且无碰撞为成功，120 秒超时。初始化和单步预算分别为 5000 ms 和 1000 ms，超预算后终止。预算检查不能保证硬实时。
 
-实现见 `navlab/rrt_connect.py` 和 `navlab/swept_disc.py`。仿真接入和轨迹复核分别在 `navlab/runner.py`、`navlab/third_experiment.py`。测试见 `tests/test_rrt_connect.py` 和 `tests/test_swept_disc.py`。
+实现见 `navlab/methods/rrt_connect/planner.py`、`navlab/methods/rrt_connect/tracker.py` 和 `navlab/environment/swept_disc.py`。仿真接入和轨迹复核分别在 `navlab/evaluation/runner.py`、`navlab/evaluation/third_experiment.py`。测试见 `tests/test_rrt_connect.py` 和 `tests/test_swept_disc.py`。
 
 ### 优化前后对照（2026-12-12）
 

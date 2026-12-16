@@ -26,11 +26,11 @@
 
 - Kuffner, J. J. 与 LaValle, S. M., “RRT-Connect: An Efficient Approach to Single-Query Path Planning”, ICRA 2000。[作者资料页](https://kuffner.org/james/plan/index.php)、[原始论文](https://ics-websites.science.uu.nl/docs/vakken/mcrws/papers_new/Kuffner_LaValle%20-%202000%20-%20RRT-Connect.pdf)。采用起终点双树、EXTEND/CONNECT 的算法思想，在二维静态地图自行编写；增加机器人尺寸与采样间隔裕量、确定性捷径化、预算失败记录。不是 RRT*，不声称最优。
 - Coulter, R. C., “Implementation of the Pure Pursuit Path Tracking Algorithm”, CMU-RI-TR-92-01, 1992。[CMU 原始报告页面](https://publications.ri.cmu.edu/implementation-of-the-pure-pursuit-path-tracking-algorithm)。参考前瞻点与曲率几何，自行编写差速指令转换、局部路径进度、可见性检查、加速度裁剪及制动轨迹安全回退。不是某个 ROS/Nav2 控制器的精确复现。
-- 新文件为 `navlab/rrt_connect.py`、`navlab/third_experiment.py`、`tests/test_rrt_connect.py`；修改 `run.py`、`navlab/runner.py` 以接入和保存实验。未复制论文作者或第三方实现的源代码，也未新增依赖。代码编写、故障定位、仿真测试与文档由 AI 协助完成。
+- 新文件为 `navlab/methods/rrt_connect/planner.py`、`navlab/methods/rrt_connect/tracker.py`、`navlab/evaluation/third_experiment.py`、`tests/test_rrt_connect.py`；修改 `run.py`、`navlab/evaluation/runner.py` 以接入和保存实验。未复制论文作者或第三方实现的源代码，也未新增依赖。代码编写、故障定位、仿真测试与文档由 AI 协助完成。
 
 ### 2026-12-12 导航优化
 
-在上述本地实现上改进双树最近节点搜索、窄通道采样、转角捷径和连续弧长跟踪。`navlab/swept_disc.py` 使用线段与矩形的投影、端点和角点距离检查圆盘扫过的区域。Shapely 继续用于独立复核。未新增依赖。代码、测试、配对实验和文档由 AI 协助完成，原版与优化版的源码快照和结果路径见 README。
+在上述本地实现上改进双树最近节点搜索、窄通道采样、转角捷径和连续弧长跟踪。`navlab/environment/swept_disc.py` 使用线段与矩形的投影、端点和角点距离检查圆盘扫过的区域。Shapely 继续用于独立复核。未新增依赖。代码、测试、配对实验和文档由 AI 协助完成，原版与优化版的源码快照和结果路径见 README。
 
 ## 本项目新增
 

@@ -25,10 +25,10 @@ def main():
         from navlab.evaluation.verification import verify
         verify()
     elif args.command=="evaluate-third":
-        from navlab.third_experiment import evaluate_third
+        from navlab.evaluation.third_experiment import evaluate_third
         evaluate_third(args.output,args.repetitions)
     elif args.command=="verify-third":
-        from navlab.third_experiment import verify_saved
+        from navlab.evaluation.third_experiment import verify_saved
         verify_saved(args.output)
     else:
         from navlab.evaluation import runner
