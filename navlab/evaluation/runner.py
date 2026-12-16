@@ -29,7 +29,7 @@ SEEDS = list(range(1000,1010))
 WEIGHTS = (0.1,0.4,1.0)
 
 
-def run(scene, method, parameters, output, display=False, algorithm_seed=None):
+def run(scene, method, parameters, output, display=False, algorithm_seed=None, *, movers=None):
     plugin = load_method(method)
     if parameters is None:
         parameters = plugin.Parameters()
@@ -38,7 +38,8 @@ def run(scene, method, parameters, output, display=False, algorithm_seed=None):
     seed = scene.seed if algorithm_seed is None else algorithm_seed
     output = Path(output)
     output.mkdir(parents=True,exist_ok=True)
-    scene_file = save_scene(scene,output/"scenes")
+    specs = initial_obstacles(scene.kind, scene.seed) if movers is None else tuple(movers)
+    scene_file = save_scene(scene,output/"scenes", movers=specs)
     init_start = perf_counter()
     planning_failure = False
     path = None
@@ -50,7 +51,6 @@ def run(scene, method, parameters, output, display=False, algorithm_seed=None):
     planning_ms = (perf_counter()-init_start)*1000
     env = irsim.make(str(scene_file),display=display,headless=not display,log_level="ERROR",seed=scene.seed)
     robot = env.robot
-    specs = initial_obstacles(scene.kind, scene.seed)
     objects = env.obstacle_list[len(scene.rectangles):]
     observation = observe(objects, specs, 0, DT)
     history = [observation] if specs else []

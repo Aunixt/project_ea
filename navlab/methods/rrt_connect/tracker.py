@@ -86,6 +86,9 @@ class PurePursuit:
         nearest = self._point_at(self.progress)
         return nearest if self.clear(position, nearest) else None
 
+    def speed_limit(self, position, target, curvature):
+        return self.p.cruise_speed
+
     def decide(self, state, previous, observation=None):
         p = self.p
         target = self._target(state[:2])
@@ -97,7 +100,9 @@ class PurePursuit:
         if distance < 1e-12:
             return self._brake(previous)
         alpha = wrap(math.atan2(delta[1], delta[0])-state[2])
-        speed = p.cruise_speed*min(1., distance/p.lookahead)*max(0., math.cos(alpha))**3
+        curvature = 2.*math.sin(alpha)/max(distance, 0.05)
+        limit = self.speed_limit(state[:2], target, curvature)
+        speed = limit*min(1., distance/p.lookahead)*max(0., math.cos(alpha))**3
         if abs(alpha) > 0.6:
             speed = 0.
             omega = 2.*alpha

@@ -1,4 +1,5 @@
 """Bidirectional tree search and path shortcutting on the static map."""
+from dataclasses import dataclass
 import math
 
 import numpy as np
@@ -9,7 +10,16 @@ from .. import PlanningFailure
 from .parameters import RRTParameters
 
 
-def _passage_targets(space, reserve):
+@dataclass
+class SearchStats:
+    iterations: int = 0
+    nodes: int = 0
+    edge_checks: int = 0
+    passage_draws: int = 0
+    traversals: int = 0
+
+
+def _passage_targets(space, reserve, *, grouped=False):
     """Seed the centerline of gaps too tight to allow the shortcut reserve."""
     targets = []
     for i, a in enumerate(space.boxes):
@@ -24,10 +34,15 @@ def _passage_targets(space, reserve):
                 if near >= far or not 0 < slack < reserve:
                     continue
                 center = (lower+upper)/2
+                points = []
                 for along in (near-space.radius, (near+far)/2, far+space.radius):
                     point = np.array([along, center] if axis == 0 else [center, along])
                     if space.clear(point, point):
-                        targets.append(point)
+                        points.append(point)
+                if not grouped:
+                    targets.extend(points)
+                elif len(points) == 3 and space.clear(points[0], points[2]):
+                    targets.append((points[0], points[2]))
     return targets
 
 
@@ -101,7 +116,7 @@ def _shortcut(route, visible):
     return np.asarray(result)
 
 
-def rrt_connect(scene, parameters=None, seed=None):
+def rrt_connect(scene, parameters=None, seed=None, *, adaptive=False, feedback=True, stats=None):
     """Grow alternating trees from start/goal, greedily connect, then shortcut.
 
     Fixed RNG seed gives a repeatable path; no A* or DWA is used. Every edge,
@@ -118,6 +133,9 @@ def rrt_connect(scene, parameters=None, seed=None):
     if space.clear(start, goal):
         return np.array([start, goal])
     trees = [_Tree(start), _Tree(goal)]
+    if stats is not None:
+        stats.nodes = 2
+    blocked = [0, 0]
     # Prefer an extra control step of clearance when there is room to turn.
     # Spend at most 10% of the same iteration budget on this preference.
     # Every edge already grown remains valid when the extra margin is lifted.
@@ -138,25 +156,64 @@ def rrt_connect(scene, parameters=None, seed=None):
         point = target if reached else origin+delta*(p.step_size/distance)
         if not reached and point[0] == origin[0] and point[1] == origin[1]:
             return None, False  # Step too small to change the coordinates.
+        if stats is not None:
+            stats.edge_checks += 1
         if not visible(origin, point):
             return None, False
+        if stats is not None:
+            stats.nodes += 1
         return tree.append(point, index), reached
 
     for iteration in range(p.max_iterations):
+        if stats is not None:
+            stats.iterations = iteration+1
         if iteration == prefer_steps and p.passage_bias:
-            passages = _passage_targets(space, reserve)
+            passages = _passage_targets(space, max(reserve, 0.2) if adaptive else reserve,
+                                        grouped=adaptive)
         visible = preferred.clear if iteration < prefer_steps else space.clear
         active, other = trees if iteration % 2 == 0 else trees[::-1]
+        side = iteration % 2
+        # Increase guidance after failed advances, retaining uniform exploration.
+        bias = p.passage_bias
+        if adaptive and feedback:
+            bias = min(0.65, bias + 0.08*blocked[side])
+        exit_point = None
         draw = rng.random()
         if draw < p.goal_bias:
             sample = other.nodes[0]
-        elif passages and draw < p.goal_bias + (1-p.goal_bias)*p.passage_bias:
-            sample = passages[int(rng.random()*len(passages))]
+        elif passages and draw < p.goal_bias + (1-p.goal_bias)*bias:
+            if stats is not None:
+                stats.passage_draws += 1
+            choice = passages[int(rng.random()*len(passages))]
+            if adaptive:
+                a, b = choice
+                da = math.dist(active.nodes[active.nearest(a)], a)
+                db = math.dist(active.nodes[active.nearest(b)], b)
+                sample, exit_point = (a, b) if da <= db else (b, a)
+            else:
+                sample = choice
         else:
             sample = rng.uniform(0, 20, 2)
-        index, _ = extend(active, active.nearest(sample), sample, visible)
+        index, reached = extend(active, active.nearest(sample), sample, visible)
         if index is None:
+            blocked[side] += 1
             continue
+        blocked[side] = 0
+        # Cross on the checked centerline in bounded steps, avoiding duplicate nodes.
+        if reached and exit_point is not None:
+            near_exit = active.nearest(exit_point)
+            if math.dist(active.nodes[near_exit], exit_point) < 1e-10:
+                index = near_exit
+            else:
+                while True:
+                    nxt, done = extend(active, index, exit_point, visible)
+                    if nxt is None:
+                        break
+                    index = nxt
+                    if done:
+                        if stats is not None:
+                            stats.traversals += 1
+                        break
         target = active.nodes[index]
         # Each successful straight step is closer than every previous node.
         # CONNECT therefore only needs one nearest-neighbor query.

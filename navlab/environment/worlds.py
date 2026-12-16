@@ -133,10 +133,11 @@ def generate(kind, seed):
     raise ValueError(kind)
 
 
-def save_scene(scene, folder):
+def save_scene(scene, folder, *, movers=None):
     folder = Path(folder)
     folder.mkdir(parents=True,exist_ok=True)
-    movers = initial_obstacles(scene.kind, scene.seed)
+    if movers is None:
+        movers = initial_obstacles(scene.kind, scene.seed)
     snapshot = asdict(scene)
     if movers:
         snapshot["moving_obstacles"] = [asdict(o) for o in movers]
