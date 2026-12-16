@@ -8,3 +8,6 @@ results/runs/
 results/rrt_connect_*/traces/scenes/
 results/rrt_connect_*/holdout/*/scenes/
 output/*.zip
+# P1 contains verified ZIP archives. Keep redundant per-run scratch files local.
+results/p1_20261217/traces/
+results/p1_20261217/followup/traces/

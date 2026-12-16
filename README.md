@@ -8,6 +8,22 @@
 
 已经在本机搭建独立环境并完成 100 次正式运行：三类场景各 10 个实例、两种方法，以及同一组 10 个狭窄通道实例上的三档避障权重实验。中档结果复用主实验，故总计 100 次。失败和超时均保存。
 
+## RRT 拓展实验（2026-12-17）
+
+[查看算法设计、对照结果、图表和复现命令](results/p1_20261217/README.md)。主实验包含 4,200 次采样规划和 570 个闭环回合，另有 60 个双门追加回合。原版 `rrt_connect` 保持可用。
+
+| 命令行方法 | 适用场景 |
+|---|---|
+| `rrt_adaptive` | 配对窄门引导、失败反馈和自适应 Pure Pursuit 限速 |
+| `rrt_dwa` | RRT 路线引导基础 DWA，默认忽略移动障碍物 |
+| `rrt_predictive` | 同样的 RRT 路线与 DWA，增加匀速预测和侧向避让 |
+
+```powershell
+.\.venv\Scripts\python.exe run.py demo --scene u_shape --method rrt_adaptive --seed 4000 --algorithm-seed 17
+.\.venv\Scripts\python.exe run.py demo --scene head_on --method rrt_predictive --seed 3002
+.\.venv\Scripts\python.exe run.py compare --suite dynamic --methods rrt_connect rrt_dwa rrt_predictive --output results/runs/rrt_dynamic01
+```
+
 ## 协作开发
 
 每种算法在 `navlab/methods/<名称>/` 内维护，`__init__.py` 是接入入口。地图与运动规则在 `navlab/environment/`，统一运行、验证和报告在 `navlab/evaluation/`。详见[接入步骤与动态测试](CONTRIBUTING.md)。
@@ -17,7 +33,7 @@
 .\.venv\Scripts\python.exe run.py compare --suite dynamic --methods dwa astar_dwa --output results/runs/dynamic01
 ```
 
-动态测试含横穿、迎面、追赶各 5 个实例。当前控制器保留原有静态决策逻辑，预期会出现碰撞。动态预测与避障算法留给各自的拓展分支。静态结果和原报告仍使用原来的地图与算法。
+动态测试含横穿、迎面、追赶各 5 个实例。基础控制器保留静态决策逻辑，动态场景预期会出现碰撞。RRT 分支可用 `rrt_predictive` 试验预测避障。静态结果和原报告仍使用原来的地图与算法。
 
 ## 先看什么
 

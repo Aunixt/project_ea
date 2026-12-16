@@ -43,3 +43,9 @@
 算法分包、动态测试场景、观测接口、步间碰撞检查、协作指南及回归测试由 AI 协助完成。
 
 本次由 AI 协助读取作业要求与官方文档、创建独立 Python 环境、编写项目、执行预实验和正式实验、验证结果、生成图表、动画与初步报告。用户/小组后续应能解释和修改核心代码，并根据实际工作填写成员贡献。没有虚构四名成员或分工，也没有把 AI 生成的报告标成已经由小组撰写的最终稿。
+
+## 2026-12-17 RRT 拓展
+
+- 在已有 RRT-Connect 与 Pure Pursuit 上加入门两端配对、扩展失败反馈和曲率及净距限速。融合版通过 `navlab/methods/rrt_dwa/` 复用已有 DWA，使用相对运动线段检查候选轨迹。所有新增算法在本仓库实现，未复制第三方源码，未新增运行依赖。
+- AI 协助完成算法实现、实验设计、执行、程序化复核、绘图和结果整理。实验按地图与种子分组，组内打乱运行顺序。设计工作参考 experimental-design 技能，见 Kassis, T., Agarwal, V., He, Y., Patel, D., & Brueckner, A. M. (2026). [Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents](https://doi.org/10.48550/arXiv.2609.00065)。该资料用于实验组织，不是规划算法来源。
+- [实验说明、局限和复现命令](results/p1_20261217/README.md)。成员贡献及最终说明请依据各人实际工作填写。
