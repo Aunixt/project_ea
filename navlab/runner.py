@@ -3,6 +3,7 @@ from dataclasses import asdict
 from datetime import datetime
 from pathlib import Path
 from time import perf_counter
+from time import sleep
 import csv
 import hashlib
 import importlib.metadata
@@ -17,22 +18,33 @@ import irsim
 import numpy as np
 
 from .worlds import ROOT, DT, Scene, astar, generate, save_scene, clearance
-from .planners import DWA, Parameters
+from .methods import METHODS, PlanningFailure, load_method
 
-METHODS = ("dwa", "astar_dwa")
+BASELINE_METHODS = ("dwa", "astar_dwa")
 KINDS = ("random", "u_shape", "narrow")
 SEEDS = list(range(1000,1010))
 WEIGHTS = (0.1,0.4,1.0)
 
 
-def run(scene, method, parameters, output, display=False):
+def run(scene, method, parameters, output, display=False, algorithm_seed=None):
+    plugin = load_method(method)
+    if parameters is None:
+        parameters = plugin.Parameters()
+    if not isinstance(parameters, plugin.Parameters):
+        raise TypeError(f"{method} requires {plugin.Parameters.__name__}")
+    seed = scene.seed if algorithm_seed is None else algorithm_seed
     output = Path(output)
     output.mkdir(parents=True,exist_ok=True)
-    scene_file = save_scene(scene,ROOT/"scenes")
+    scene_file = save_scene(scene,output/"scenes")
     init_start = perf_counter()
-    path = astar(scene) if method == "astar_dwa" else None
+    planning_failure = False
+    path = None
+    try:
+        planner, path = plugin.build(scene, parameters, seed)
+    except PlanningFailure:
+        planning_failure = True
+        planner = None
     planning_ms = (perf_counter()-init_start)*1000
-    planner = DWA(scene,parameters,path)
     env = irsim.make(str(scene_file),display=display,headless=not display,log_level="ERROR",seed=scene.seed)
     robot = env.robot
     states = [robot.state[:3,0].copy()]
@@ -41,15 +53,22 @@ def run(scene, method, parameters, output, display=False):
     start_wall = perf_counter()
     min_clearance = float(clearance(states[0][:2],scene.rectangles))
     try:
-        if planning_ms > 5000:
+        if planning_failure:
+            reason = "planning_failure"
+        elif planning_ms > 5000:
             reason = "planning_budget"
+        elif np.linalg.norm(states[0][:2]-scene.goal[:2]) < 0.3 and min_clearance > 0:
+            reason = "success"
         else:
             for _ in range(1200):
                 tick = perf_counter()
-                action = planner.decide(states[-1],np.asarray(robot.velocity[:2,0]))
+                action = np.asarray(planner.decide(states[-1].copy(), robot.velocity[:2,0].copy()),
+                                    dtype=float)
                 elapsed = (perf_counter()-tick)*1000
+                if action.shape != (2,) or not np.isfinite(action).all():
+                    raise ValueError(f"{method}.decide must return two finite values [v, omega]")
                 times.append(elapsed)
-                if elapsed > 1000:  # same generous hard wall-time budget for both methods
+                if elapsed > 1000:  # same generous per-decision budget for every method
                     reason = "decision_budget"
                     break
                 commands.append(action.copy())
@@ -75,7 +94,8 @@ def run(scene, method, parameters, output, display=False):
         if display:
             env.end(0)
     states = np.asarray(states)
-    trace_id = f"{scene.name}__{method}__w{parameters.obstacle_weight:g}"
+    tag = plugin.trace_tag(parameters, seed) if hasattr(plugin, "trace_tag") else f"s{seed}"
+    trace_id = f"{scene.name}__{method}__{tag}"
     np.savez_compressed(output/f"{trace_id}.npz",states=states,
                         actions=np.asarray(commands).reshape(-1,2),
                         applied=np.asarray(applied).reshape(-1,2),
@@ -84,16 +104,18 @@ def run(scene, method, parameters, output, display=False):
     length = float(np.linalg.norm(np.diff(states[:,:2],axis=0),axis=1).sum())
     row = {
         "trace_id":trace_id,"method":method,"scene":scene.kind,"seed":scene.seed,
-        "obstacle_weight":parameters.obstacle_weight,"success":int(reason=="success"),
+        "obstacle_weight":getattr(parameters,"obstacle_weight",""),"success":int(reason=="success"),
         "failure_reason":"" if reason=="success" else reason,"collision":int(reason=="collision"),
         "steps":len(states)-1,"sim_time_s":round((len(states)-1)*DT,6),
         "path_length_m":length,"goal_distance_m":float(np.linalg.norm(states[-1,:2]-scene.goal[:2])),
         "min_clearance_m":min_clearance,"decision_mean_ms":float(np.mean(times)) if times else 0.,
         "decision_std_ms":float(np.std(times,ddof=1)) if len(times)>1 else 0.,
         "decision_max_ms":max(times,default=0.),"global_planning_ms":planning_ms,
-        "episode_wall_s":perf_counter()-start_wall,"no_safe_steps":planner.no_safe_steps,
+        "episode_wall_s":perf_counter()-start_wall,"no_safe_steps":getattr(planner,"no_safe_steps",0),
         "parameters_json":json.dumps(parameters.dict(),sort_keys=True),
     }
+    if method not in BASELINE_METHODS:
+        row["algorithm_seed"] = seed
     return row
 
 
@@ -102,10 +124,20 @@ def write_csv(rows,path):
     path.parent.mkdir(parents=True,exist_ok=True)
     temp = path.with_suffix(".tmp")
     with temp.open("w",newline="",encoding="utf-8-sig") as f:
-        writer = csv.DictWriter(f,fieldnames=list(rows[0]))
+        fields = dict.fromkeys(key for row in rows for key in row)
+        writer = csv.DictWriter(f,fieldnames=list(fields))
         writer.writeheader()
         writer.writerows(rows)
-    temp.replace(path)
+    # Windows readers/antivirus can briefly hold the destination open. Keep the
+    # atomic replacement and retry transient sharing failures without losing rows.
+    for attempt in range(6):
+        try:
+            temp.replace(path)
+            break
+        except PermissionError:
+            if attempt == 5:
+                raise
+            sleep(0.05*(attempt+1))
 
 
 def provenance():
@@ -118,7 +150,7 @@ def provenance():
             "packages":packages,"test_seeds":SEEDS,"pilot_seeds":[11,12,13],
             "dt":DT,"max_steps":1200,"decision_budget_ms":1000,"planning_budget_ms":5000,
             "code_sha256":{str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest()
-                           for p in sorted((ROOT/"navlab").glob("*.py"))}}
+                           for p in sorted((ROOT/"navlab").rglob("*.py"))}}
     folder = ROOT/"results"
     folder.mkdir(exist_ok=True)
     (folder/"environment.json").write_text(json.dumps(data,indent=2,ensure_ascii=False),encoding="utf-8")
@@ -130,8 +162,8 @@ def pilot():
     rows=[]
     for seed,kind in zip((11,12,13),KINDS):
         scene = generate(kind,seed)
-        for method in METHODS:
-            row=run(scene,method,Parameters(),ROOT/"results"/"pilot"/"traces")
+        for method in BASELINE_METHODS:
+            row=run(scene,method,None,ROOT/"results"/"pilot"/"traces")
             rows.append(row)
             write_csv(rows,ROOT/"results"/"pilot"/"episodes.csv")
             print(f"PILOT {scene.name} {method}: {row['success']} {row['failure_reason']} "
@@ -141,6 +173,7 @@ def pilot():
 
 
 def evaluate():
+    from .planners import Parameters
     destination = ROOT/"results"/"episodes.csv"
     if destination.exists():
         raise FileExistsError("results/episodes.csv already exists; use a fresh output archive before rerunning")
@@ -162,7 +195,7 @@ def evaluate():
     rows=[]
     tasks = [(scene,weight,method) for i,scene in enumerate(scenes)
              for weight in (WEIGHTS if scene.kind=="narrow" else (0.4,))
-             for method in (METHODS if i%2==0 else METHODS[::-1])]
+             for method in (BASELINE_METHODS if i%2==0 else BASELINE_METHODS[::-1])]
     # Alternate order to avoid systematically assigning all cold/early runs to one method.
     for index,(scene,weight,method) in enumerate(tasks):
         row=run(scene,method,Parameters(obstacle_weight=weight),ROOT/"results"/"traces")
@@ -174,6 +207,28 @@ def evaluate():
     print("All episodes saved, including failures.",flush=True)
 
 
-def demo(kind="u_shape",seed=1000,method="astar_dwa",display=False):
-    row=run(generate(kind,seed),method,Parameters(),ROOT/"results"/"demo",display)
+def demo(kind="u_shape",seed=1000,method="astar_dwa",display=False,algorithm_seed=None):
+    row=run(generate(kind,seed),method,None,ROOT/"results"/"demo",display,algorithm_seed)
     print(json.dumps(row,ensure_ascii=False,indent=2))
+
+
+def compare(methods, output, algorithm_seed=None):
+    """Run default parameters on the same 30 static maps without touching the report."""
+    if len(methods) < 2 or len(set(methods)) != len(methods):
+        raise ValueError("Choose at least two distinct methods")
+    for method in methods:
+        load_method(method)
+    destination = Path(output)
+    destination.mkdir(parents=True, exist_ok=False)
+    rows = []
+    for kind in KINDS:
+        for index, seed in enumerate(SEEDS):
+            # Rotate the starting method to distribute cold starts.
+            first = index % len(methods)
+            for method in methods[first:] + methods[:first]:
+                row = run(generate(kind,seed), method, None, destination/"traces",
+                          algorithm_seed=algorithm_seed)
+                rows.append(row)
+                write_csv(rows, destination/"episodes.csv")
+                print(f"[{len(rows)}] {row['trace_id']} {row['failure_reason'] or 'success'}",
+                      flush=True)

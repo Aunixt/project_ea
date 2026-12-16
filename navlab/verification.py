@@ -7,8 +7,7 @@ from pathlib import Path
 import numpy as np
 from shapely.geometry import Point, box, LineString
 
-from .worlds import ROOT, Scene, clearance, astar, generate, save_scene, DT
-from .planners import wrap
+from .worlds import ROOT, Scene, clearance, astar, generate, save_scene, DT, wrap
 
 
 def verify():

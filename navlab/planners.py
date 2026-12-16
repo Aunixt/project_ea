@@ -1,6 +1,6 @@
 from dataclasses import dataclass, asdict
 import numpy as np
-from .worlds import DT, clearance, line_clear
+from .worlds import DT, clearance, line_clear, wrap
 
 
 @dataclass(frozen=True)
@@ -20,10 +20,6 @@ class Parameters:
 
     def dict(self):
         return asdict(self)
-
-
-def wrap(angle):
-    return (angle+np.pi)%(2*np.pi)-np.pi
 
 
 class DWA:

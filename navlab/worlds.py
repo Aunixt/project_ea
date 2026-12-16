@@ -12,6 +12,10 @@ RADIUS = 0.2
 DT = 0.1
 
 
+def wrap(angle):
+    return (angle+np.pi)%(2*np.pi)-np.pi
+
+
 @dataclass
 class Scene:
     kind: str
