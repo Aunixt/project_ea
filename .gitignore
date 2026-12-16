@@ -5,4 +5,6 @@ tmp/
 archive/
 results/demo/
 results/runs/
+results/rrt_connect_*/traces/scenes/
+results/rrt_connect_*/holdout/*/scenes/
 output/*.zip

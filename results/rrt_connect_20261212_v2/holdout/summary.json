@@ -1,0 +1,48 @@
+{
+  "map_seeds": [
+    2000,
+    2001,
+    2002,
+    2003,
+    2004,
+    2005,
+    2006,
+    2007,
+    2008,
+    2009
+  ],
+  "algorithm_seed": 3,
+  "episodes_checked": 60,
+  "before": {
+    "episodes": 30,
+    "successes": 30,
+    "collisions": 0,
+    "failures": {},
+    "mean_success_path_m": 19.702786169984854,
+    "mean_success_time_s": 26.026666666666664,
+    "std_success_path_m": 3.814125471416519,
+    "std_success_time_s": 5.010880116329854,
+    "min_clearance_m": 0.23041978052999412,
+    "mean_episode_decision_ms": 0.6906094450820921,
+    "max_decision_ms": 31.865700002526864,
+    "mean_initial_planning_ms": 50.277059999643825,
+    "max_initial_planning_ms": 173.46580000594258,
+    "map_successes": null
+  },
+  "after": {
+    "episodes": 30,
+    "successes": 30,
+    "collisions": 0,
+    "failures": {},
+    "mean_success_path_m": 19.235787575886278,
+    "mean_success_time_s": 25.13333333333333,
+    "std_success_path_m": 3.6733883971585106,
+    "std_success_time_s": 4.564052444116268,
+    "min_clearance_m": 0.26059301928012224,
+    "mean_episode_decision_ms": 0.0697006847941981,
+    "max_decision_ms": 12.211699999170378,
+    "mean_initial_planning_ms": 5.422163337546711,
+    "max_initial_planning_ms": 11.38010001159273,
+    "map_successes": null
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "timestamp": "2026-12-12T11:48:53.391620+08:00",
+  "method": "rrt_connect",
+  "parameters": {
+    "step_size": 0.7,
+    "max_iterations": 5000,
+    "goal_bias": 0.1,
+    "path_margin": 0.22,
+    "lookahead": 0.5,
+    "cruise_speed": 0.8,
+    "linear_acceleration": 1.5,
+    "angular_acceleration": 3.0,
+    "safety_margin": 0.04,
+    "passage_bias": 0.15
+  },
+  "scene_seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004,
+    1005,
+    1006,
+    1007,
+    1008,
+    1009
+  ],
+  "algorithm_seeds": [
+    0,
+    1,
+    2
+  ],
+  "unit": "30 maps, repeated with independent planner RNG seeds; repetitions are not new maps",
+  "python": "3.13.9 | packaged by Anaconda, Inc. | (main, Oct 21 2025, 19:09:58) [MSC v.1929 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "command": [
+    "run.py",
+    "evaluate-third",
+    "--output",
+    "results/rrt_connect_20261212_v2",
+    "--repetitions",
+    "3"
+  ],
+  "decision_budget_ms": 1000,
+  "initialization_budget_ms": 5000,
+  "source_sha256": {
+    "run.py": "8e7045c8da44265c3b9c6ca3217eb3aeca2dbc601008d9ef83ce292565fd2d6e",
+    "navlab\\__init__.py": "9af81b3b2701788e2cb6a50c7107072ffca5778571192dbb91a550e3fc8bebaf",
+    "navlab\\planners.py": "1f5e12fdafe981751e128b5b8aa07668b6cc5c6e2dc3d274a785c8cbf7247b9e",
+    "navlab\\reporting.py": "60d59c55336279745cea315c8f631d10294d5160c18bcc5733791bb7b2d4ff40",
+    "navlab\\rrt_connect.py": "d0264c5e68a3072d667437d02f0e3a1a03be6c6c4276727cea593b34894cba67",
+    "navlab\\runner.py": "0ea7068124b1581c06e4817635c05778d69e1956ab37deb809b7187e0344b3a2",
+    "navlab\\swept_disc.py": "4663d522ad5f227e5ccf683346f933133b8e0b294d7951740e27cedf1255546f",
+    "navlab\\third_experiment.py": "9137b406cf3e940d5e0009835f06fd0e626d1868da1db8e43ad8b8c06ed71677",
+    "navlab\\verification.py": "9889eede4e62d0dec102a04c25106eb3f1423379489aec176751e2dc5a356fea",
+    "navlab\\worlds.py": "c1fb492fe191cae2af0b782722947a26da52befb7848b444de9f2c8c4d04a083"
+  },
+  "dependencies": {
+    "ir-sim": "2.12.1",
+    "numpy": "2.5.5",
+    "shapely": "2.2.0",
+    "matplotlib": "3.11.2"
+  },
+  "source_state": "Workspace snapshot identified by SHA256; no clean-commit claim"
+}

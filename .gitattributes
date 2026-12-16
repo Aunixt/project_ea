@@ -1,0 +1,2 @@
+# The saved SHA256 checks refer to the original bytes, including line endings.
+results/rrt_connect_*/source/** -text

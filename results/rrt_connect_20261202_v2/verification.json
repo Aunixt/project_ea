@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "episodes_checked": 90,
+  "checks": [
+    "independent Shapely swept trajectory and global path clearance",
+    "speed and acceleration bounds; applied commands; Euler position and angle integration",
+    "trace/CSV shape, outcome, path length, goal distance, simulation time and decision timing"
+  ]
+}
