@@ -4,21 +4,22 @@
 
 | 负责内容 | 建议修改范围 |
 | --- | --- |
-| DWA | `navlab/planners.py` 和 `navlab/methods/dwa.py`。A* 引导版复用同一控制器。 |
-| APF | 新建 `navlab/methods/apf.py` 和 `tests/test_apf.py`，复杂实现可放 `navlab/apf.py`。 |
-| RRT-Connect | 在拓展分支维护 `navlab/methods/rrt_connect.py`、规划跟踪实现和独立实验。 |
-| 另一项拓展 | 新算法用独立的 `navlab/methods/<名称>.py`。若改进已有控制器，复用原实现，新增独立模块和回归测试。 |
+| DWA | `navlab/methods/dwa/` 的 `planner.py`、`parameters.py`。A* 引导版在 `astar_dwa/` 复用同一控制器。 |
+| APF | `navlab/methods/apf/` 和 `tests/test_apf.py`。 |
+| RRT-Connect | 拓展分支的 `navlab/methods/rrt_connect/` 包含规划、跟踪和参数。 |
+| 另一项拓展 | 预测式 DWA 可在 `navlab/methods/predictive_dwa/` 实现，复用基础 DWA。其他算法另建同名目录。 |
 
-场景和几何在 `worlds.py`，仿真、终止和计时在 `runner.py`。如果拓展需要动态障碍或新的观测，先与受影响的同学商量观测格式和碰撞判定，再单独提交公共改动。当前对比只支持静态场景。
+`navlab/environment/` 管理地图（`worlds.py`）、运动规则（`obstacles.py`）和动态碰撞判定（`collision.py`）。`navlab/evaluation/` 负责仿真、计时、验证和报告。新增算法一般无需修改这两个目录。旧版 `navlab.worlds`、`navlab.planners`、`navlab.runner` 等导入仍可用。
 
 ## 怎样接入一个算法
 
-每个公开的 `navlab/methods/*.py` 文件对应一个命令行方法名。文件名使用小写字母、数字和下划线，以字母开头。辅助文件用下划线开头。程序按需导入选中的方法，无需改 `run.py` 或 `runner.py`。
+在 `navlab/methods/<算法名>/` 下编写 `planner.py`、`parameters.py` 和测试。准备好后新增 `__init__.py` 导出 `Parameters` 和 `build`。重启命令行程序就会发现算法，无需修改公共注册表。仍支持旧版单文件算法，避免同一名称同时用于文件和包。只有说明文件的目录及以下划线开头的辅助模块不会注册。
 
-以 APF 为例，假设同学在 `navlab/apf.py` 实现了控制器和参数类，`navlab/methods/apf.py` 只需要以下内容。示例不包含 APF 算法。
+例如 APF 的 `__init__.py` 可以这样写。示例假设同学已在同一目录完成控制器和参数类。
 
 ```python
-from ..apf import APF, Parameters
+from .parameters import Parameters
+from .planner import APF
 
 
 def build(scene, parameters, seed):
@@ -27,7 +28,7 @@ def build(scene, parameters, seed):
 
 - `Parameters()` 提供默认参数，`.dict()` 返回可写入 JSON 的字典。每回合新建控制器，随机算法使用传入的 `seed`，默认等于地图种子。
 - `build` 返回控制器和全局路径。无路径引导时返回 `None`，有路径时提供形状为 `(N, 2)` 的坐标数组。规划预算耗尽可抛出 `navlab.methods.PlanningFailure`，运行器会保存失败记录。
-- `scene.goal[:2]` 为目标坐标，`scene.rectangles` 的每个矩形用中心坐标、宽、高表示。场景只读。控制器每步调用 `decide(state, previous)`，输入为位姿 `[x, y, theta]` 和上一步实际速度 `[v, omega]`，返回两个有限数值 `[v, omega]`。可选计数器 `no_safe_steps` 默认为 0。
+- `scene.goal[:2]` 为目标坐标，`scene.rectangles` 的每个矩形用中心坐标、宽、高表示。场景只读。运行器每步调用 `decide(state, previous, observation=None)`，输入为位姿 `[x, y, theta]` 和上一步实际速度 `[v, omega]`，返回两个有限数值 `[v, omega]`。可选计数器 `no_safe_steps` 默认为 0。
 - 使用米、秒、弧度。每步 0.1 秒，线速度范围为 0 到 1，角速度绝对值不超过 1.5。相邻指令相对上一实际速度的变化量分别不超过 0.15、0.3。控制器自行满足限制。
 
 ## 怎样跑同一批地图
@@ -44,3 +45,17 @@ def build(scene, parameters, seed):
 `compare` 按默认参数运行三类场景、每类种子 1000 至 1009，轮换算法顺序，保留失败。可用 `--algorithm-seed` 固定规划随机种子。每次对比生成 `episodes.csv`、`traces/*.npz` 和 `traces/scenes/`。按 `scene` 和 `seed` 配对，重复采样时另记算法种子。临时结果放在 Git 忽略的 `results/runs/`，正式数据另行归档。
 
 `pilot`、`evaluate`、`report`、`verify` 保留原 DWA 与 A* 引导 DWA 的实验口径。日常联调用 `demo` 和 `compare`，避免改动共享结果、场景和依赖锁。给新算法补充独立测试，至少覆盖一次正常行驶和一种失败情况。
+
+
+## 动态场景联调
+
+```powershell
+.\.venv\Scripts\python.exe run.py demo --method dwa --scene crossing --seed 3002
+.\.venv\Scripts\python.exe run.py compare --suite dynamic --methods dwa astar_dwa --output results/runs/dynamic01
+```
+
+`demo` 用 `--scene` 选择单张地图。`compare` 默认使用静态测试集，`--suite dynamic` 选择横穿（`crossing`）、迎面（`head_on`）、追赶（`overtaking`）三类场景，每类 5 个固定实例，种子 3000–3004。机器人从 (2, 10) 前往 (18, 10)，每张图有一个半径 0.3 米的圆形障碍物。三类速度分别为 (0, 0.5)、(-0.5, 0)、(0.45, 0) 米/秒。按种子将初始 y 坐标偏移 −0.8、−0.2、0、0.2、0.8 米，运动至下一步将越界时停止。两端偏移用来检查正常错开时是否误报碰撞。
+
+运行器传入 [Observation](navlab/observation.py)。控制器可读取 `observation.time`、`observation.dt` 和 `observation.obstacles`。每个障碍物含 `id`、`position`、`velocity` 和 `radius`。静态地图的障碍物元组为空，静态矩形仍从 `scene.rectangles` 获取。仅使用当前观测做预测，不要在算法中读取场景种子推算未来轨迹。旧版双参数 `decide` 仍可运行。
+
+已有控制器保留静态决策逻辑，动态场景用来检查观测、时间同步和碰撞记录。通过场景不代表已实现动态避障。预测式控制器由对应同学另行接入。动态碰撞根据双方每步实际位移的相对线段最短距离判断，物理接触与算法安全裕量分开。CSV 额外记录 `min_dynamic_clearance_m`，轨迹 `moving_obstacles` 的维度为 `(步数+1, 障碍物数, 5)`，最后一维依次为 x、y、vx、vy、半径。

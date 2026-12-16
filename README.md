@@ -6,6 +6,17 @@
 
 已经在本机搭建独立环境并完成 100 次正式运行：三类场景各 10 个实例、两种方法，以及同一组 10 个狭窄通道实例上的三档避障权重实验。中档结果复用主实验，故总计 100 次。失败和超时均保存。
 
+## 协作开发
+
+每种算法在 `navlab/methods/<名称>/` 内维护，`__init__.py` 是接入入口。地图与运动规则在 `navlab/environment/`，统一运行、验证和报告在 `navlab/evaluation/`。详见[接入步骤与动态测试](CONTRIBUTING.md)。
+
+```powershell
+.\.venv\Scripts\python.exe run.py demo --scene crossing --method dwa --seed 3002
+.\.venv\Scripts\python.exe run.py compare --suite dynamic --methods dwa astar_dwa --output results/runs/dynamic01
+```
+
+动态测试含横穿、迎面、追赶各 5 个实例。当前控制器保留原有静态决策逻辑，预期会出现碰撞。动态预测与避障算法留给各自的拓展分支。静态结果和原报告仍使用原来的地图与算法。
+
 ## 先看什么
 
 - `output/report.html`：说人话的完整报告，图片内嵌，可直接用浏览器打开。
@@ -108,11 +119,11 @@ NPZ 可以用 `numpy.load` 读取，`states` 为 `[x,y,theta]`，包含初始状
 
 ## 代码位置
 
-- `navlab/worlds.py`：三类地图、净距、A*、IR-SIM 场景配置。
-- `navlab/planners.py`：自写 DWA、动态窗口、轨迹评价、路线引导。
-- `navlab/runner.py`：统一运行、终止判定、计时、CSV 和轨迹记录。
-- `navlab/verification.py`：独立几何和仿真接口检查、完整结果核对。
-- `navlab/reporting.py`：从原始结果生成图表、动画和报告。
+- `navlab/environment/worlds.py`：三类地图、净距、A*、IR-SIM 场景配置。
+- `navlab/methods/dwa/planner.py`：自写 DWA、动态窗口、轨迹评价、路线引导。
+- `navlab/evaluation/runner.py`：统一运行、终止判定、计时、CSV 和轨迹记录。
+- `navlab/evaluation/verification.py`：独立几何和仿真接口检查、完整结果核对。
+- `navlab/evaluation/reporting.py`：从原始结果生成图表、动画和报告。
 - `SOURCES.md`：开源来源、版本、复用文件和 AI 辅助范围。
 
 目前只覆盖静态矩形地图、准确位姿和已知地图；单个窄门也不能代表所有狭窄环境。尚需成员贡献说明、课堂展示和带讲解的最终演示视频。

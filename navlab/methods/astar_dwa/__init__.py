@@ -1,7 +1,6 @@
 """A* guidance with the same DWA implementation and parameters."""
-from ..planners import DWA, Parameters
-from ..worlds import astar
-from .dwa import trace_tag
+from ...environment.worlds import astar
+from ..dwa import DWA, Parameters, trace_tag
 
 
 def build(scene, parameters, seed):

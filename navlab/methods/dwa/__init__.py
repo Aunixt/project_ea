@@ -1,5 +1,6 @@
 """Local DWA with the original weight-based trace names."""
-from ..planners import DWA, Parameters
+from .parameters import Parameters
+from .planner import DWA
 
 
 def build(scene, parameters, seed):
