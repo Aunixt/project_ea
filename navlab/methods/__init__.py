@@ -7,10 +7,14 @@ class PlanningFailure(ValueError):
     """An expected planning failure that should be recorded as an episode."""
 
 
-METHODS = tuple(sorted(
-    path.stem for path in Path(__file__).parent.glob("*.py")
-    if path.stem.isidentifier() and not path.stem.startswith("_")
-))
+def discover(folder):
+    """Discover method packages and old single-file plugins without importing them."""
+    names = {p.parent.name for p in folder.glob("*/__init__.py")}
+    names.update(p.stem for p in folder.glob("*.py"))
+    return tuple(sorted(name for name in names if name.isidentifier() and not name.startswith("_")))
+
+
+METHODS = discover(Path(__file__).parent)
 
 
 def load_method(name):

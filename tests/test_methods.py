@@ -6,9 +6,9 @@ from unittest.mock import patch
 
 import numpy as np
 
-from navlab import runner
+from navlab.evaluation import runner
 from navlab.methods import METHODS, load_method
-from navlab.worlds import Scene
+from navlab.environment.worlds import Scene
 
 
 class MethodTests(unittest.TestCase):
