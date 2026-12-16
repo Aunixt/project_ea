@@ -5,13 +5,15 @@ from navlab.methods import METHODS
 
 def main():
     parser=argparse.ArgumentParser(description="IR-SIM course A navigation mini-project")
-    parser.add_argument("command",choices=["pilot","evaluate","demo","report","verify","compare"])
+    parser.add_argument("command",choices=["pilot","evaluate","demo","report","verify","compare",
+                                           "evaluate-third","verify-third"])
     parser.add_argument("--scene",choices=["random","u_shape","narrow"],default="u_shape")
     parser.add_argument("--seed",type=int,default=1000)
     parser.add_argument("--method",choices=METHODS,default="astar_dwa",help="Method for demo")
     parser.add_argument("--methods",choices=METHODS,nargs="+",help="Methods for compare")
     parser.add_argument("--algorithm-seed",type=int,help="Planner RNG seed for demo/compare (default: map seed)")
-    parser.add_argument("--output",help="Fresh output directory for compare")
+    parser.add_argument("--output",help="New directory for compare/evaluate-third, existing run for verify-third")
+    parser.add_argument("--repetitions",type=int,default=3,help="RRT seeds 0..N-1 per map in evaluate-third")
     parser.add_argument("--show",action="store_true",help="Open IR-SIM interactive window for demo")
     args=parser.parse_args()
     if args.command=="report":
@@ -20,6 +22,12 @@ def main():
     elif args.command=="verify":
         from navlab.verification import verify
         verify()
+    elif args.command=="evaluate-third":
+        from navlab.third_experiment import evaluate_third
+        evaluate_third(args.output,args.repetitions)
+    elif args.command=="verify-third":
+        from navlab.third_experiment import verify_saved
+        verify_saved(args.output)
     else:
         from navlab import runner
         if args.command=="compare":
