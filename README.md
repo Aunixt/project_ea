@@ -2,9 +2,42 @@
 
 这是按课程选题 A 做的可运行起步工程。使用 **IR-SIM 2.12.1** 驱动差速机器人，比较自行实现的基础 DWA 与 A* 路线引导 DWA。
 
-已经在本机搭建独立环境并完成 100 次正式运行：三类场景各 10 个实例、两种方法，以及同一组 10 个狭窄通道实例上的三档避障权重实验。中档结果复用主实验，故总计 100 次。失败和超时均保存。
+仓库随附此次重写前的 100 次正式运行记录，覆盖三类场景各 10 个实例、两种方法，以及同一组 10 个狭窄通道实例上的三档避障权重实验。中档结果复用主实验。各次运行的参数、失败和超时均保存在结果中。
 
-## 先看什么
+## DWA 路径偏离与预测时域实验
+
+先看[实验报告](results/dwa_sensitivity/report.md)、[绕圈案例](results/dwa_sensitivity/case_1009.png)和[时域曲线](results/dwa_sensitivity/horizon.png)。在项目根目录运行以下命令。
+
+```powershell
+python run.py demo --scene random --seed 1009 --method astar_dwa --path-weight 0.05 --path-cost mean --show
+python run.py demo --scene u_shape --seed 3000 --method dwa --horizon 5
+python run.py sensitivity-report
+python run.py sensitivity --output results/dwa_repeat
+```
+
+- `--path-cost end|mean|max` 指定预测终点、全程均值或全程最大偏离，需配合正权重和 A* 引导。默认仍为终点形式、零权重。演示时可用 `--horizon` 设置 0.1 s 的正整数倍，默认 3 s。演示结果写入 `results/demo/`。
+- `sensitivity-report` 从已有轨迹重新验证并生成统计表、图和报告，包括固定状态的候选回放。使用普通 Python 运行，勿用关闭断言的 `-O`。
+- `sensitivity` 启动或续跑仿真，然后生成报告。默认目录为 `results/dwa_sensitivity/`。续跑时比对版本、源文件哈希、参数与地图，若要独立复现实验可像上面一样指定新目录。各报告命令也接受 `--output` 指向相应数据目录。
+
+共 284 次 IR-SIM 运行。路径代价组 80 次（种子 2000–2009），预测时域组 200 次（种子 3000–3009，含 50 次 A* 引导的 U 形对照），另有 4 次复现旧地图 1009。时域组的 A* 仅路点引导不加偏离项。两组分别控制变量，不能据此推出某种代价与某个时域的最佳组合。
+
+实验调度见 `navlab/sensitivity.py`，数据复核和配对统计见 `sensitivity_analysis.py`，首次动作分歧回放见 `sensitivity_case.py`，作图和报告见 `sensitivity_plots.py` 与 `sensitivity_report.py`。新 NPZ 中 `candidate_counts` 每行依次为采样总数、通过恒速预测检查的数量、再通过制动检查的数量。逐次诊断见 [metrics.csv](results/dwa_sensitivity/metrics.csv)，配对结果见 [paired.csv](results/dwa_sensitivity/paired.csv)。若双方并未同时成功，保留到达差异，留空时间和距离等差值。
+
+## 上一轮 DWA 对照实验
+
+`dwa-report` 核查和汇总原来的 90 次实验。原目录保留旧版代码哈希，当前代码重新仿真请指定独立目录。
+
+```powershell
+python run.py demo --scene u_shape --seed 1000 --method astar_dwa --path-weight 0.05
+python run.py dwa-study --output results/dwa_study_repeat
+python run.py dwa-report
+```
+
+共 90 次运行。基础 DWA 在三类地图各跑 10 次。U 形障碍上用相同 A* 路线对照偏离权重 0、0.05、0.15 和 0.4，随机障碍上对照 0 和 0.05。各方法使用同一组地图和运动限制。0.05 依据种子 11、12、13 上的预实验选定。基础版对应 `--method dwa`，仅路点引导对应 `--method astar_dwa`，默认偏离权重为 0。
+
+查看[本轮实验报告](results/dwa_study/report.md)、[逐次指标](results/dwa_study/episodes.csv)和[逐图配对差值](results/dwa_study/summary.json)。`manifest.json` 记录版本、地图、参数和运行顺序。该目录的 `traces/` 内含逐步状态、动作和路线。
+
+## 原有评测产物
 
 - `output/report.html`：说人话的完整报告，图片内嵌，可直接用浏览器打开。
 - `output/report.pdf`：排版后的报告。
@@ -79,9 +112,11 @@ Move-Item -LiteralPath '.\output' -Destination "archive\$runStamp\output"
 
 场地 20 × 20 米；机器人半径 0.2 米；控制周期 0.1 秒；`0 <= v <= 1`，`abs(omega) <= 1.5`；加速度限制为 1.5 米/秒²和 3 弧度/秒²。小于 0.3 米且未碰撞为成功；碰撞或到 120 秒结束。停滞不会提前截断，运行至同一时间上限再标记 `timeout_stalled`。
 
-DWA 在当前速度和加速度许可的动态窗口内采样，预测未来 2 秒的轨迹。先排除不安全及不满足保守制动净距的轨迹，再按目标距离、朝向、障碍净距、速度和转向代价选取动作。无安全候选时执行动态窗口内的最大制动。A* 引导版本复用完全相同的局部控制器，只将当前追踪目标替换为全局路线上的可见中间目标。
+DWA 在动态窗口内采样可达速度，用与仿真器一致的前向欧拉法预测未来 3 秒的轨迹。先检查恒速预测各点净距，再对每个候选执行一步，模拟线速度和角速度按各自加速度上限减至零的过程。对于长度为 L 的制动线段，端点净距为 d₀、d₁，沿段净距至少为 (d₀ + d₁ − L)/2。每段下界都要超过 0.07 m。无安全候选时执行动态窗口内的最大制动。
 
-安全候选的代价为 `2.5*d_goal + 0.6*abs(heading_error) + obstacle_weight/(clearance+0.15) + 0.35*(1-v) + 0.05*abs(omega)`。其中 `d_goal` 是两秒预测终点到当前追踪目标的距离，`clearance` 是预测轨迹各采样点的最小机器人边缘净距。权重和所有其他参数在 `Parameters` 中明列。
+A* 引导版追踪路线上的可见中间目标。偏离权重 λ 大于零时，从三项得分中扣除 λ 乘以预测轨迹的偏离代价。代价可取末点偏离、各点偏离的均值或最大值。每个点的偏离为到前方局部折线的最短距离。局部范围沿路径从当前进度延伸至最大预测行程加前视距离所在的线段。计算点到线段的投影时将投影参数限制在 [0, 1]。
+
+安全候选按 `heading_weight*H + obstacle_weight*D + speed_weight*S` 取最高分。`H` 对预测各步的航向误差取平均后映射到 `[0, 1]`，预测轨迹进入目标半径时记满分。`D` 在最小净距达到 0.5 米时饱和，`S` 为候选线速度与本轮最快安全线速度之比。权重和预测参数见 `Parameters`。
 
 A* 为 0.2 米栅格、八邻域、禁止斜穿障碍角点。占据栅格考虑机器人半径、额外 0.1 米净距及半格对角线；生成后的折线路径另做连续净距检查。生成所有场景时会检查可达性，但只有引导版将该路线作为控制输入。
 

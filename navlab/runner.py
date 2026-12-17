@@ -16,7 +16,7 @@ os.environ.setdefault("MPLBACKEND","Agg")
 import irsim
 import numpy as np
 
-from .worlds import ROOT, DT, Scene, astar, generate, save_scene, clearance
+from .worlds import ROOT, DT, GOAL_TOLERANCE, Scene, astar, generate, save_scene, clearance
 from .planners import DWA, Parameters
 
 METHODS = ("dwa", "astar_dwa")
@@ -25,10 +25,10 @@ SEEDS = list(range(1000,1010))
 WEIGHTS = (0.1,0.4,1.0)
 
 
-def run(scene, method, parameters, output, display=False):
+def run(scene, method, parameters, output, display=False, *, scene_dir=None):
     output = Path(output)
     output.mkdir(parents=True,exist_ok=True)
-    scene_file = save_scene(scene,ROOT/"scenes")
+    scene_file = save_scene(scene, scene_dir if scene_dir is not None else ROOT/"scenes")
     init_start = perf_counter()
     path = astar(scene) if method == "astar_dwa" else None
     planning_ms = (perf_counter()-init_start)*1000
@@ -37,6 +37,7 @@ def run(scene, method, parameters, output, display=False):
     robot = env.robot
     states = [robot.state[:3,0].copy()]
     commands, times, applied = [], [], []
+    candidate_counts = []
     reason = "timeout"
     start_wall = perf_counter()
     min_clearance = float(clearance(states[0][:2],scene.rectangles))
@@ -49,6 +50,7 @@ def run(scene, method, parameters, output, display=False):
                 action = planner.decide(states[-1],np.asarray(robot.velocity[:2,0]))
                 elapsed = (perf_counter()-tick)*1000
                 times.append(elapsed)
+                candidate_counts.append(planner.candidate_counts)
                 if elapsed > 1000:  # same generous hard wall-time budget for both methods
                     reason = "decision_budget"
                     break
@@ -65,7 +67,7 @@ def run(scene, method, parameters, output, display=False):
                 if robot.collision_flag or segment_clearance <= 0:
                     reason = "collision"
                     break
-                if np.linalg.norm(current[:2]-scene.goal[:2]) < 0.3:
+                if np.linalg.norm(current[:2]-scene.goal[:2]) < GOAL_TOLERANCE:
                     reason = "success"
                     break
             if reason == "timeout" and len(states) > 101:
@@ -76,7 +78,15 @@ def run(scene, method, parameters, output, display=False):
             env.end(0)
     states = np.asarray(states)
     trace_id = f"{scene.name}__{method}__w{parameters.obstacle_weight:g}"
+    if parameters.path_weight:
+        trace_id += f"__path{parameters.path_weight}"
+        if parameters.path_cost_mode != "end":
+            trace_id += f"__{parameters.path_cost_mode}"
+    if parameters.horizon != 3.0:
+        trace_id += f"__T{parameters.horizon:g}"
+    counts = np.asarray(candidate_counts, dtype=np.int32).reshape(-1, 3)
     np.savez_compressed(output/f"{trace_id}.npz",states=states,
+                        candidate_counts=counts,
                         actions=np.asarray(commands).reshape(-1,2),
                         applied=np.asarray(applied).reshape(-1,2),
                         decision_ms=np.asarray(times),
@@ -84,6 +94,14 @@ def run(scene, method, parameters, output, display=False):
     length = float(np.linalg.norm(np.diff(states[:,:2],axis=0),axis=1).sum())
     row = {
         "trace_id":trace_id,"method":method,"scene":scene.kind,"seed":scene.seed,
+        "path_weight":parameters.path_weight,
+        "path_cost_mode":parameters.path_cost_mode,"horizon_s":parameters.horizon,
+        "candidates_mean":float(counts[:,0].mean()) if times else None,
+        "clear_mean":float(counts[:,1].mean()) if times else None,
+        "safe_mean":float(counts[:,2].mean()) if times else None,
+        "safe_fraction":float(np.mean(counts[:,2]/counts[:,0])) if times else None,
+        "decision_p95_ms":float(np.percentile(times,95)) if times else None,
+        "over_100ms":int(np.count_nonzero(np.asarray(times)>100)),
         "obstacle_weight":parameters.obstacle_weight,"success":int(reason=="success"),
         "failure_reason":"" if reason=="success" else reason,"collision":int(reason=="collision"),
         "steps":len(states)-1,"sim_time_s":round((len(states)-1)*DT,6),
@@ -174,6 +192,9 @@ def evaluate():
     print("All episodes saved, including failures.",flush=True)
 
 
-def demo(kind="u_shape",seed=1000,method="astar_dwa",display=False):
-    row=run(generate(kind,seed),method,Parameters(),ROOT/"results"/"demo",display)
+def demo(kind="u_shape",seed=1000,method="astar_dwa",display=False,path_weight=0.0,
+         path_cost_mode="end",horizon=3.0):
+    folder = ROOT/"results"/"demo"
+    params = Parameters(path_weight=path_weight, path_cost_mode=path_cost_mode, horizon=horizon)
+    row=run(generate(kind,seed),method,params,folder,display,scene_dir=folder/"scenes")
     print(json.dumps(row,ensure_ascii=False,indent=2))

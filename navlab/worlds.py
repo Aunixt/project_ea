@@ -10,6 +10,9 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 RADIUS = 0.2
 DT = 0.1
+MAX_LINEAR_SPEED = 1
+MAX_ANGULAR_SPEED = 1.5
+GOAL_TOLERANCE = 0.3
 
 
 @dataclass
@@ -134,8 +137,9 @@ def save_scene(scene, folder):
         "world": {"width":20,"height":20,"step_time":DT,"sample_time":DT,
                   "collision_mode":"stop","control_mode":"auto"},
         "robot": {"kinematics":{"name":"diff"},"shape":{"name":"circle","radius":RADIUS},
-                  "state":scene.start,"goal":scene.goal,"goal_threshold":0.3,
-                  "vel_min":[0,-1.5],"vel_max":[1,1.5],"acce":[1.5,3.0],
+                  "state":scene.start,"goal":scene.goal,"goal_threshold":GOAL_TOLERANCE,
+                  "vel_min":[0,-MAX_ANGULAR_SPEED],"vel_max":[MAX_LINEAR_SPEED,MAX_ANGULAR_SPEED],
+                  "acce":[1.5,3.0],
                   "plot":{"show_trajectory":True,"show_goal":True}},
         "obstacle": [{"static":True,"shape":{"name":"rectangle","length":w,"width":h},
                       "state":[x,y,0]} for x,y,w,h in scene.rectangles]
