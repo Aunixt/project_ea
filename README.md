@@ -2,6 +2,8 @@
 
 小组共用的 IR-SIM 仿真与评测工程。可运行基础 DWA（`dwa`）、A* 引导 DWA（`astar_dwa`），以及[经典 APF、沿墙脱困和虚拟目标点引导](navlab/methods/apf/README.md)。三种 APF 使用静态矩形地图。
 
+查看 [APF 脱困实验简报](APF_REPORT.md)，了解两种改进在 U 形障碍和随机地图上的表现。
+
 ## 安装与首次运行
 
 在仓库根目录打开 PowerShell，使用 Python 3.13。
