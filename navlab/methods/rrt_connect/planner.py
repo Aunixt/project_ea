@@ -7,6 +7,7 @@ import numpy as np
 from ...environment.swept_disc import SweptDisc
 from ...environment.worlds import DT
 from .. import PlanningFailure
+from .guidance import PassageGuide
 from .parameters import RRTParameters
 
 
@@ -116,12 +117,14 @@ def _shortcut(route, visible):
     return np.asarray(result)
 
 
-def rrt_connect(scene, parameters=None, seed=None, *, adaptive=False, feedback=True, stats=None):
+def rrt_connect(scene, parameters=None, seed=None, *, adaptive=False, feedback=True, guided=False, stats=None):
     """Grow alternating trees from start/goal, greedily connect, then shortcut.
 
     Fixed RNG seed gives a repeatable path; no A* or DWA is used. Every edge,
     including a shortcut, is checked with the inflated robot geometry.
     """
+    if guided and not adaptive:
+        raise ValueError("Guided approaches require paired passage sampling")
     p = parameters or RRTParameters()
     rng = np.random.default_rng(scene.seed if seed is None else seed)
     start, goal = np.asarray(scene.start[:2], float), np.asarray(scene.goal[:2], float)
@@ -145,6 +148,7 @@ def rrt_connect(scene, parameters=None, seed=None, *, adaptive=False, feedback=T
     if not preferred.clear(start, start) or not preferred.clear(goal, goal):
         prefer_steps = 0
     passages = []
+    guide = None
 
     def extend(tree, index, target, visible):
         origin = tree.nodes[index]
@@ -170,6 +174,8 @@ def rrt_connect(scene, parameters=None, seed=None, *, adaptive=False, feedback=T
         if iteration == prefer_steps and p.passage_bias:
             passages = _passage_targets(space, max(reserve, 0.2) if adaptive else reserve,
                                         grouped=adaptive)
+            if guided and passages:
+                guide = PassageGuide(passages, space, .5*p.lookahead, stats)
         visible = preferred.clear if iteration < prefer_steps else space.clear
         active, other = trees if iteration % 2 == 0 else trees[::-1]
         side = iteration % 2
@@ -177,24 +183,35 @@ def rrt_connect(scene, parameters=None, seed=None, *, adaptive=False, feedback=T
         bias = p.passage_bias
         if adaptive and feedback:
             bias = min(0.65, bias + 0.08*blocked[side])
-        exit_point = None
+        exit_point = approach = None
         draw = rng.random()
         if draw < p.goal_bias:
             sample = other.nodes[0]
         elif passages and draw < p.goal_bias + (1-p.goal_bias)*bias:
             if stats is not None:
                 stats.passage_draws += 1
-            choice = passages[int(rng.random()*len(passages))]
-            if adaptive:
-                a, b = choice
+            if guide is not None:
+                approach = guide.draw(active, side, rng)
+                if approach is None:
+                    sample = rng.uniform(0, 20, 2)
+                else:
+                    parent, sample, exit_point, gate = approach
+            elif adaptive:
+                a, b = passages[int(rng.random()*len(passages))]
                 da = math.dist(active.nodes[active.nearest(a)], a)
                 db = math.dist(active.nodes[active.nearest(b)], b)
                 sample, exit_point = (a, b) if da <= db else (b, a)
             else:
-                sample = choice
+                sample = passages[int(rng.random()*len(passages))]
         else:
             sample = rng.uniform(0, 20, 2)
-        index, reached = extend(active, active.nearest(sample), sample, visible)
+        index = active.nearest(sample) if approach is None else parent
+        # A prechecked approach can use CONNECT instead of waiting for
+        # repeated random draws. Each step is still bounded and checked.
+        while True:
+            index, reached = extend(active, index, sample, visible)
+            if index is None or reached or approach is None:
+                break
         if index is None:
             blocked[side] += 1
             continue
@@ -214,10 +231,13 @@ def rrt_connect(scene, parameters=None, seed=None, *, adaptive=False, feedback=T
                         if stats is not None:
                             stats.traversals += 1
                         break
+            if approach is not None and math.dist(active.nodes[index], exit_point) < 1e-10:
+                guide.crossed(side, gate, index)
         target = active.nodes[index]
         # Each successful straight step is closer than every previous node.
         # CONNECT therefore only needs one nearest-neighbor query.
-        opposite = other.nearest(target)
+        opposite = (other.nearest(target) if approach is None
+                    else guide.connector(other, 1-side, target))
         while True:
             opposite, reached = extend(other, opposite, target, visible)
             if opposite is None:

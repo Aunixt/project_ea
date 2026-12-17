@@ -49,3 +49,7 @@
 - 在已有 RRT-Connect 与 Pure Pursuit 上加入门两端配对、扩展失败反馈和曲率及净距限速。融合版通过 `navlab/methods/rrt_dwa/` 复用已有 DWA，使用相对运动线段检查候选轨迹。所有新增算法在本仓库实现，未复制第三方源码，未新增运行依赖。
 - AI 协助完成算法实现、实验设计、执行、程序化复核、绘图和结果整理。实验按地图与种子分组，组内打乱运行顺序。设计工作参考 experimental-design 技能，见 Kassis, T., Agarwal, V., He, Y., Patel, D., & Brueckner, A. M. (2026). [Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents](https://doi.org/10.48550/arXiv.2609.00065)。该资料用于实验组织，不是规划算法来源。
 - [实验说明、局限和复现命令](results/p1_20261217/README.md)。成员贡献及最终说明请依据各人实际工作填写。
+
+## RRT 连续窄门与动态净距实验
+
+AI 协助设计和实现可见入口选择、出口复用、随预测时长增加的净距余量，并参与场景设计、配对运行、测试、轨迹复核与绘图。实现沿用项目现有算法和依赖。见 [P2 实验记录](results/p2_20261217/README.md)。

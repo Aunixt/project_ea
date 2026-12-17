@@ -96,7 +96,7 @@
 - `static` 210 回合，`passage` 180 回合，`pilot` 60 回合，`moving` 120 回合。静态每幅图只测一个规划种子，结论限于所测参数。追加的 60 回合单独归档。
 - 运行入口位于[主实验](../../navlab/evaluation/p1_experiment.py)、[采样实验](../../navlab/evaluation/p1_sampling.py)和[地图定义](../../navlab/evaluation/p1_maps.py)。脚本和文档由 AI 辅助，正式报告请组员复核。
 
-在仓库根目录，用本次提交的源码核查存档。运行时不要使用 Python 的 `-O` 选项。
+在仓库根目录，用提交 `66e1413` 的源码核查存档（校验包含源码散列，后续 P2 版本会触发不匹配）。运行时不要使用 Python 的 `-O` 选项。
 
 ```powershell
 $py = '.\.venv\Scripts\python.exe'

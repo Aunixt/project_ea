@@ -5,7 +5,7 @@ from ...environment.worlds import RADIUS
 from ..dwa import DWA
 
 
-def predicted_clearance(position, trajectories, observation, predict):
+def predicted_clearance(position, trajectories, observation, predict, *, buffer_rate=0.):
     """Minimum relative segment distance per candidate, including the first step."""
     times = observation.dt*np.arange(1, trajectories.shape[1]+1)
     gaps = np.full(len(trajectories), np.inf)
@@ -21,18 +21,26 @@ def predicted_clearance(position, trajectories, observation, predict):
         x, y = start[:, :, 0], start[:, :, 1]
         fraction = np.clip(-(x*dx+y*dy)/np.maximum(dx*dx+dy*dy,1e-18),0.,1.)
         squared = (x+fraction*dx)**2 + (y+fraction*dy)**2
-        gap = np.sqrt(squared.min(axis=1)) - (RADIUS+obstacle.radius)
+        if buffer_rate:
+            # Use each segment's end time to cover the entire interval.
+            # Apply the buffer BEFORE reducing: the riskiest segment can change.
+            distance = (np.sqrt(squared) - times*buffer_rate).min(axis=1)
+        else:
+            distance = np.sqrt(squared.min(axis=1))
+        gap = distance - (RADIUS+obstacle.radius)
         gaps = np.minimum(gaps, gap)
     return gaps
 
 
 class MotionDWA(DWA):
-    def __init__(self, scene, parameters, path, motion):
+    def __init__(self, scene, parameters, path, motion, *, buffer_rate=0.):
         super().__init__(scene, parameters, path)
         self.predict = motion == "predict"
+        self.buffer_rate = buffer_rate
 
     def moving_cost(self, position, trajectories, observation):
-        gap = predicted_clearance(position, trajectories, observation, self.predict)
+        gap = predicted_clearance(position, trajectories, observation, self.predict,
+                                  buffer_rate=self.buffer_rate)
         # Same margin and soft penalty for both treatments. Only extrapolation differs.
         penalty = 2.5*np.maximum(0., 0.85-gap)**2
         # Head-on symmetry otherwise rewards braking to a standstill. When

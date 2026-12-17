@@ -10,18 +10,22 @@
 
 ## RRT 拓展实验（2026-12-17）
 
-[查看算法设计、对照结果、图表和复现命令](results/p1_20261217/README.md)。主实验包含 4,200 次采样规划和 570 个闭环回合，另有 60 个双门追加回合。原版 `rrt_connect` 保持可用。
+[P2 连续窄门与预测避障](results/p2_20261217/README.md)记录 270 个闭环回合和 600 次规划。静态连续窄门可选 `rrt_guided`，动态场景可选 `rrt_guarded`。两种方法分别验证全局搜索与局部避障，保留 P1 方法做对照。
+
+[P1 算法设计、对照结果、图表和复现命令](results/p1_20261217/README.md)。主实验包含 4,200 次采样规划和 570 个闭环回合，另有 60 个双门追加回合。原版 `rrt_connect` 保持可用。
 
 | 命令行方法 | 适用场景 |
 |---|---|
+| `rrt_guided` | 检查窄门入口可见性，记住已穿过的门，复用出口连接双向树 |
+| `rrt_guarded` | 在预测 DWA 中随时间增加动态净距余量 |
 | `rrt_adaptive` | 配对窄门引导、失败反馈和自适应 Pure Pursuit 限速 |
 | `rrt_dwa` | RRT 路线引导基础 DWA，默认忽略移动障碍物 |
 | `rrt_predictive` | 同样的 RRT 路线与 DWA，增加匀速预测和侧向避让 |
 
 ```powershell
-.\.venv\Scripts\python.exe run.py demo --scene u_shape --method rrt_adaptive --seed 4000 --algorithm-seed 17
-.\.venv\Scripts\python.exe run.py demo --scene head_on --method rrt_predictive --seed 3002
-.\.venv\Scripts\python.exe run.py compare --suite dynamic --methods rrt_connect rrt_dwa rrt_predictive --output results/runs/rrt_dynamic01
+.\.venv\Scripts\python.exe run.py demo --scene narrow --method rrt_guided --seed 8000 --algorithm-seed 31
+.\.venv\Scripts\python.exe run.py demo --scene head_on --method rrt_guarded --seed 3002 --algorithm-seed 17
+.\.venv\Scripts\python.exe run.py compare --suite dynamic --methods rrt_predictive rrt_guarded --output results/runs/rrt_dynamic02
 ```
 
 ## 协作开发
