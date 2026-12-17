@@ -75,6 +75,12 @@ def check_episode(r, scene, movers, trace):
             np.testing.assert_allclose(obs[:,j,4],spec.radius)
             velocity = np.array(spec.velocity)
             inside = ((pos+.1*velocity >= spec.radius) & (pos+.1*velocity <= 20-spec.radius)).all(axis=1)
+            if hasattr(spec, "stop_step"):
+                indices = np.arange(len(pos))
+                paused = indices >= spec.stop_step
+                if spec.restart_step is not None:
+                    paused &= indices < spec.restart_step
+                inside &= ~paused
             np.testing.assert_allclose(obs[:,j,2:4],inside[:,None]*velocity)
             np.testing.assert_allclose(np.diff(pos,axis=0),.1*obs[:-1,j,2:4],atol=1e-8)
             relative = xy-pos

@@ -10,12 +10,20 @@
 
 ## RRT 拓展实验（2026-12-17）
 
+[P3 动态堵门与在线重规划](results/p3_20261217/README.md)使用 `rrt_online`。短暂停靠时减速等待，持续堵门或跟踪停滞时从当前位置重算路线。新增的 `doors` 测试集独立于原有 `dynamic` 测试集。
+
+```powershell
+python run.py demo --scene door_detour --method rrt_online --seed 9100 --algorithm-seed 17 --show
+python run.py compare --suite doors --methods rrt_guarded rrt_online --algorithm-seed 17 --output results/runs/doors_check
+```
+
 [P2 连续窄门与预测避障](results/p2_20261217/README.md)记录 270 个闭环回合和 600 次规划。静态连续窄门可选 `rrt_guided`，动态场景可选 `rrt_guarded`。两种方法分别验证全局搜索与局部避障，保留 P1 方法做对照。
 
 [P1 算法设计、对照结果、图表和复现命令](results/p1_20261217/README.md)。主实验包含 4,200 次采样规划和 570 个闭环回合，另有 60 个双门追加回合。原版 `rrt_connect` 保持可用。
 
 | 命令行方法 | 适用场景 |
 |---|---|
+| `rrt_online` | 动态堵门等待、停滞检测、在线 RRT-Connect 重规划与预测 DWA |
 | `rrt_guided` | 检查窄门入口可见性，记住已穿过的门，复用出口连接双向树 |
 | `rrt_guarded` | 在预测 DWA 中随时间增加动态净距余量 |
 | `rrt_adaptive` | 配对窄门引导、失败反馈和自适应 Pure Pursuit 限速 |

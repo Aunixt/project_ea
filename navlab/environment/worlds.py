@@ -7,6 +7,7 @@ import math
 import numpy as np
 import yaml
 
+from .doorways import DOOR_KINDS, doorway
 from .obstacles import DYNAMIC_KINDS, initial_obstacles, obstacle_config
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -94,6 +95,8 @@ def astar(scene, resolution=0.2):
 
 
 def generate(kind, seed):
+    if kind in DOOR_KINDS:
+        return doorway(kind, seed)
     if kind in DYNAMIC_KINDS:
         return Scene(kind, seed, [2., 10., 0.], [18., 10., 0.], [])
     rng = np.random.default_rng(seed)

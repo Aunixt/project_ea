@@ -21,6 +21,7 @@ import numpy as np
 from ..environment.worlds import ROOT, DT, Scene, astar, generate, save_scene, clearance
 from ..environment.obstacles import DYNAMIC_KINDS, DYNAMIC_SEEDS, initial_obstacles, observe
 from ..environment.collision import moving_clearance
+from ..environment.doorways import DOOR_KINDS, DOOR_SEEDS
 from ..methods import METHODS, PlanningFailure, load_method
 
 BASELINE_METHODS = ("dwa", "astar_dwa")
@@ -126,6 +127,8 @@ def run(scene, method, parameters, output, display=False, algorithm_seed=None, *
         extra["moving_obstacles"] = np.asarray([
             [[*o.position, *o.velocity, o.radius] for o in obs.obstacles] for obs in history
         ])
+    if hasattr(planner, "navigation_trace"):
+        extra.update(planner.navigation_trace())
     np.savez_compressed(output/f"{trace_id}.npz",states=states, **extra,
                         actions=np.asarray(commands).reshape(-1,2),
                         applied=np.asarray(applied).reshape(-1,2),
@@ -146,6 +149,8 @@ def run(scene, method, parameters, output, display=False, algorithm_seed=None, *
     }
     if specs:
         row["min_dynamic_clearance_m"] = min_dynamic
+    if hasattr(planner, "navigation_metrics"):
+        row.update(planner.navigation_metrics())
     if method not in BASELINE_METHODS:
         row["algorithm_seed"] = seed
     return row
@@ -250,6 +255,8 @@ def compare(methods, output, algorithm_seed=None, suite="static"):
         kinds, seeds = KINDS, SEEDS
     elif suite == "dynamic":
         kinds, seeds = DYNAMIC_KINDS, DYNAMIC_SEEDS
+    elif suite == "doors":
+        kinds, seeds = DOOR_KINDS, DOOR_SEEDS
     else:
         raise ValueError(f"Unknown suite: {suite}")
     if len(methods) < 2 or len(set(methods)) != len(methods):
