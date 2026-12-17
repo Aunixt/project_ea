@@ -1,6 +1,6 @@
 # 移动机器人避障导航
 
-小组共用的 IR-SIM 仿真与评测工程。当前可直接运行基础 DWA（`dwa`）和 A* 引导 DWA（`astar_dwa`）。两者共用局部控制器，后者额外使用 A* 路线上的中间目标。
+小组共用的 IR-SIM 仿真与评测工程。可运行基础 DWA（`dwa`）、A* 引导 DWA（`astar_dwa`），以及[经典 APF、沿墙脱困和虚拟目标点引导](navlab/methods/apf/README.md)。三种 APF 使用静态矩形地图。
 
 ## 安装与首次运行
 
@@ -53,6 +53,6 @@ $py = '.\.venv\Scripts\python.exe'
 ## 小组开发
 
 - [协作与算法接入](CONTRIBUTING.md)包含目录分工、接口样例和动态场景规则。
-- [算法目录](navlab/methods/)按子目录组织，APF 与预测式 DWA 目录目前提供接入说明。
+- [算法目录](navlab/methods/)按子目录组织，APF 系列可用 `apf`、`apf_escape` 和 `apf_virtual` 选择。预测式 DWA 目录提供接入说明。
 - [仿真环境](navlab/environment/)负责地图和障碍物，[观测接口](navlab/observation.py)提供当前运动状态，[评测模块](navlab/evaluation/)统一运行与核查。
 - [来源与复用说明](SOURCES.md)记录依赖、算法参考和 AI 辅助范围。
