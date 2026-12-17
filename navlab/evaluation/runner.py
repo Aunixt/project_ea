@@ -11,14 +11,12 @@ from inspect import signature
 import json
 import os
 import platform
-import subprocess
-import sys
 
 os.environ.setdefault("MPLBACKEND","Agg")
 import irsim
 import numpy as np
 
-from ..environment.worlds import ROOT, DT, Scene, astar, generate, save_scene, clearance
+from ..environment.worlds import ROOT, DT, astar, generate, save_scene, clearance
 from ..environment.obstacles import DYNAMIC_KINDS, DYNAMIC_SEEDS, initial_obstacles, observe
 from ..environment.collision import moving_clearance
 from ..methods import METHODS, PlanningFailure, load_method
@@ -172,43 +170,43 @@ def write_csv(rows,path):
             sleep(0.05*(attempt+1))
 
 
-def provenance():
-    packages = {p:importlib.metadata.version(p) for p in
-                ("ir-sim","numpy","matplotlib","scipy","shapely","pyyaml","pillow","pymupdf","pypdf")}
-    data = {"timestamp_local":datetime.now().astimezone().isoformat(),
-            "user_date":"2026-11-25","timezone":"Asia/Shanghai",
-            "python":sys.version,"executable":sys.executable,"os":platform.platform(),
-            "machine":platform.machine(),"cpu":platform.processor(),"logical_cpus":os.cpu_count(),
-            "packages":packages,"test_seeds":SEEDS,"pilot_seeds":[11,12,13],
-            "dt":DT,"max_steps":1200,"decision_budget_ms":1000,"planning_budget_ms":5000,
-            "code_sha256":{str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest()
-                           for p in sorted((ROOT/"navlab").rglob("*.py"))}}
-    folder = ROOT/"results"
-    folder.mkdir(exist_ok=True)
-    (folder/"environment.json").write_text(json.dumps(data,indent=2,ensure_ascii=False),encoding="utf-8")
-    frozen = subprocess.check_output([sys.executable,"-m","pip","freeze"],text=True)
-    (ROOT/"requirements-lock.txt").write_text(frozen,encoding="utf-8")
+def provenance(folder, seeds):
+    """Record the current run without changing the project's pinned dependencies."""
+    packages = {name: importlib.metadata.version(name) for name in ("ir-sim", "numpy", "shapely", "pyyaml")}
+    data = {
+        "timestamp": datetime.now().astimezone().isoformat(),
+        "python": platform.python_version(), "os": platform.system(),
+        "packages": packages, "seeds": seeds, "dt": DT, "max_steps": 1200,
+        "decision_budget_ms": 1000, "planning_budget_ms": 5000,
+        "code_sha256": {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+                        for p in [ROOT/"run.py", *sorted((ROOT/"navlab").rglob("*.py"))]},
+    }
+    (folder/"environment.json").write_text(json.dumps(data, indent=2), encoding="utf-8")
 
 
-def pilot():
-    rows=[]
-    for seed,kind in zip((11,12,13),KINDS):
-        scene = generate(kind,seed)
+def pilot(output=None):
+    folder = Path(output) if output else ROOT/"results"/"runs"/"pilot"
+    folder.mkdir(parents=True, exist_ok=False)
+    seeds = [11, 12, 13]
+    provenance(folder, seeds)
+    rows = []
+    for seed, kind in zip(seeds, KINDS):
+        scene = generate(kind, seed)
         for method in BASELINE_METHODS:
-            row=run(scene,method,None,ROOT/"results"/"pilot"/"traces")
+            row = run(scene, method, None, folder/"traces")
             rows.append(row)
-            write_csv(rows,ROOT/"results"/"pilot"/"episodes.csv")
+            write_csv(rows, folder/"episodes.csv")
             print(f"PILOT {scene.name} {method}: {row['success']} {row['failure_reason']} "
                   f"t={row['sim_time_s']:.1f}s d={row['goal_distance_m']:.2f}m "
-                  f"decision={row['decision_mean_ms']:.2f}ms",flush=True)
-    provenance()
+                  f"decision={row['decision_mean_ms']:.2f}ms", flush=True)
 
 
-def evaluate():
+def evaluate(output=None):
     from ..methods.dwa import Parameters
-    destination = ROOT/"results"/"episodes.csv"
-    if destination.exists():
-        raise FileExistsError("results/episodes.csv already exists; use a fresh output archive before rerunning")
+    folder = Path(output) if output else ROOT/"results"/"runs"/"baseline"
+    folder.mkdir(parents=True, exist_ok=False)
+    destination = folder/"episodes.csv"
+    provenance(folder, SEEDS)
     # Freeze before seeing final test outcomes. The manifest includes every tested map.
     manifest=[]
     scenes=[]
@@ -216,21 +214,18 @@ def evaluate():
         for seed in SEEDS:
             scene=generate(kind,seed)
             validation_path=astar(scene)
-            save_scene(scene,ROOT/"scenes")
             manifest.append({**asdict(scene),"feasible_grid_path_length_m":
                              float(np.linalg.norm(np.diff(validation_path,axis=0),axis=1).sum())})
             scenes.append(scene)
-    (ROOT/"results").mkdir(exist_ok=True)
-    (ROOT/"results"/"test_manifest.json").write_text(json.dumps(manifest,indent=2),encoding="utf-8")
-    (ROOT/"results"/"frozen_parameters.json").write_text(json.dumps(Parameters().dict(),indent=2),encoding="utf-8")
-    provenance()
+    (folder/"test_manifest.json").write_text(json.dumps(manifest,indent=2),encoding="utf-8")
+    (folder/"frozen_parameters.json").write_text(json.dumps(Parameters().dict(),indent=2),encoding="utf-8")
     rows=[]
     tasks = [(scene,weight,method) for i,scene in enumerate(scenes)
              for weight in (WEIGHTS if scene.kind=="narrow" else (0.4,))
              for method in (BASELINE_METHODS if i%2==0 else BASELINE_METHODS[::-1])]
     # Alternate order to avoid systematically assigning all cold/early runs to one method.
     for index,(scene,weight,method) in enumerate(tasks):
-        row=run(scene,method,Parameters(obstacle_weight=weight),ROOT/"results"/"traces")
+        row=run(scene,method,Parameters(obstacle_weight=weight),folder/"traces")
         rows.append(row)
         write_csv(rows,destination)
         print(f"[{index+1}/{len(tasks)}] {row['trace_id']}: {row['success']} "
@@ -245,7 +240,7 @@ def demo(kind="u_shape",seed=1000,method="astar_dwa",display=False,algorithm_see
 
 
 def compare(methods, output, algorithm_seed=None, suite="static"):
-    """Run the same scenarios for everyone without touching the original report."""
+    """Run all requested methods on the same scenarios in a fresh directory."""
     if suite == "static":
         kinds, seeds = KINDS, SEEDS
     elif suite == "dynamic":

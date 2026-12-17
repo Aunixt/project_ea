@@ -1,6 +1,6 @@
 # 四人协作与算法接入
 
-先合并公共接口，再分别合并算法。已有开发分支的同学先提交手上的修改，再合入公共接口或更新后的 `origin/main`。无需重建项目或强推。每个任务开一个分支，提交前用 `git status` 核对文件，按文件名暂存，发起 PR 时附一条复现命令和测试结果。
+从最新的 `main` 创建任务分支。已有分支先提交本地修改，再执行 `git fetch origin` 和 `git merge origin/main`。合并请求中写明修改范围、复现命令与测试结果。涉及公共接口时，请使用该接口的同学一起复核。
 
 | 负责内容 | 建议修改范围 |
 | --- | --- |
@@ -9,11 +9,11 @@
 | RRT-Connect | 拓展分支的 `navlab/methods/rrt_connect/` 包含规划、跟踪和参数。 |
 | 另一项拓展 | 预测式 DWA 可在 `navlab/methods/predictive_dwa/` 实现，复用基础 DWA。其他算法另建同名目录。 |
 
-`navlab/environment/` 管理地图（`worlds.py`）、运动规则（`obstacles.py`）和动态碰撞判定（`collision.py`）。`navlab/evaluation/` 负责仿真、计时、验证和报告。新增算法一般无需修改这两个目录。旧版 `navlab.worlds`、`navlab.planners`、`navlab.runner` 等导入仍可用。
+`navlab/environment/` 管理地图（`worlds.py`）、运动规则（`obstacles.py`）和动态碰撞判定（`collision.py`）。`navlab/evaluation/` 负责仿真、计时和验证。新增算法一般无需修改这两个目录。旧版 `navlab.worlds`、`navlab.planners`、`navlab.runner` 等导入仍可用。
 
 ## 怎样接入一个算法
 
-在 `navlab/methods/<算法名>/` 下编写 `planner.py`、`parameters.py` 和测试。准备好后新增 `__init__.py` 导出 `Parameters` 和 `build`。重启命令行程序就会发现算法，无需修改公共注册表。仍支持旧版单文件算法，避免同一名称同时用于文件和包。只有说明文件的目录及以下划线开头的辅助模块不会注册。
+在 `navlab/methods/<算法名>/` 下编写 `planner.py`、`parameters.py`，测试放在 `tests/`。准备好后新增 `__init__.py` 导出 `Parameters` 和 `build`。重启命令行程序就会发现算法，无需修改公共注册表。仍支持旧版单文件算法，避免同一名称同时用于文件和包。只有说明文件的目录及以下划线开头的辅助模块不会注册。
 
 例如 APF 的 `__init__.py` 可以这样写。示例假设同学已在同一目录完成控制器和参数类。
 
@@ -33,7 +33,7 @@ def build(scene, parameters, seed):
 
 ## 怎样跑同一批地图
 
-在项目根目录运行。第二条命令会写入新目录，重复运行请换目录名。APF 接入后可把 `astar_dwa` 换成 `apf`。
+安装步骤见 [README](README.md)。在项目根目录运行，批量对比请指定新目录。APF 接入后可把 `astar_dwa` 换成 `apf`。
 
 ```powershell
 .\.venv\Scripts\python.exe run.py demo --method dwa --scene narrow --seed 1000
@@ -44,8 +44,7 @@ def build(scene, parameters, seed):
 
 `compare` 按默认参数运行三类场景、每类种子 1000 至 1009，轮换算法顺序，保留失败。可用 `--algorithm-seed` 固定规划随机种子。每次对比生成 `episodes.csv`、`traces/*.npz` 和 `traces/scenes/`。按 `scene` 和 `seed` 配对，重复采样时另记算法种子。临时结果放在 Git 忽略的 `results/runs/`，正式数据另行归档。
 
-`pilot`、`evaluate`、`report`、`verify` 保留原 DWA 与 A* 引导 DWA 的实验口径。日常联调用 `demo` 和 `compare`，避免改动共享结果、场景和依赖锁。给新算法补充独立测试，至少覆盖一次正常行驶和一种失败情况。
-
+新算法至少覆盖一次正常行驶和一种失败情况。日常联调用 `demo` 和 `compare`。完整基线由 `evaluate` 生成，`verify` 单独核查。可通过 `--output` 指定同一份基线目录。
 
 ## 动态场景联调
 

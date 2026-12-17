@@ -1,7 +1,6 @@
 """Checks use independent geometry and recompute metrics from actual traces."""
 import csv
 import json
-import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -10,7 +9,13 @@ from shapely.geometry import Point, box, LineString
 from ..environment.worlds import ROOT, Scene, clearance, astar, generate, save_scene, DT, wrap
 
 
-def verify():
+def verify(output=None):
+    if not __debug__:
+        raise RuntimeError("Verification requires Python assertions. Run without -O.")
+    folder = Path(output) if output else ROOT/"results"/"runs"/"baseline"
+    csv_file = folder/"episodes.csv"
+    if (output is not None or folder.exists()) and not csv_file.is_file():
+        raise FileNotFoundError(f"Missing baseline results: {csv_file}")
     import irsim
     checks=[]
     rectangles=[[7.,8.,2.,4.],[12.,13.,1.5,0.8]]
@@ -51,7 +56,6 @@ def verify():
             break
     assert env2.robot.collision_flag,"Platform collision detector was not triggered"
     checks.append("Deliberate wall impact triggers IR-SIM collision flag")
-    csv_file=ROOT/"results"/"episodes.csv"
     if csv_file.exists():
         with csv_file.open(encoding="utf-8-sig",newline="") as f:
             rows=list(csv.DictReader(f))
@@ -63,8 +67,9 @@ def verify():
             for method in ("dwa","astar_dwa"):
                 assert {int(r["seed"]) for r in main if r["scene"]==kind and r["method"]==method}==set(range(1000,1010))
         for row in rows:
-            trace=np.load(ROOT/"results"/"traces"/(row["trace_id"]+".npz"))
-            state,commands,applied=trace["states"],trace["actions"],trace["applied"]
+            with np.load(folder/"traces"/(row["trace_id"]+".npz")) as trace:
+                state,commands,applied=trace["states"],trace["actions"],trace["applied"]
+                decision_ms=trace["decision_ms"]
             assert len(state)-1==int(row["steps"])==len(commands)==len(applied)
             assert len(state)-1<=1200
             assert np.isfinite(state).all() and np.isfinite(commands).all()
@@ -79,7 +84,7 @@ def verify():
             length=np.linalg.norm(np.diff(state[:,:2],axis=0),axis=1).sum()
             assert abs(length-float(row["path_length_m"]))<1e-8
             assert abs(DT*(len(state)-1)-float(row["sim_time_s"]))<1e-8
-            assert abs(trace["decision_ms"].mean()-float(row["decision_mean_ms"]))<1e-8
+            assert abs(decision_ms.mean()-float(row["decision_mean_ms"]))<1e-8
             scene=generate(row["scene"],int(row["seed"]))
             distance=np.linalg.norm(state[-1,:2]-scene.goal[:2])
             assert (int(row["success"])==1)==(distance<0.3 and int(row["collision"])==0)
@@ -87,9 +92,9 @@ def verify():
                 for x,y,w,h in scene.rectangles:
                     assert LineString(state[:,:2]).distance(box(x-w/2,y-h/2,x+w/2,y+h/2))>0.2-1e-8
         checks.append("100 trace/CSV consistency checks: paired seeds, actions, accelerations, simulator motion, outcomes and metrics")
-    report={"passed":True,"checks":checks}
-    target=ROOT/"results"/"verification.json"
-    target.parent.mkdir(exist_ok=True)
-    target.write_text(json.dumps(report,indent=2,ensure_ascii=False),encoding="utf-8")
+        (folder/"verification.json").write_text(
+            json.dumps({"passed": True, "checks": checks}, indent=2), encoding="utf-8")
+    else:
+        print("SKIP baseline trace checks: run evaluate first to generate baseline data.")
     for check in checks:
         print("PASS",check)
