@@ -1,0 +1,233 @@
+world:
+  width: 20
+  height: 20
+  step_time: 0.1
+  sample_time: 0.1
+  collision_mode: stop
+  control_mode: auto
+robot:
+  kinematics:
+    name: diff
+  shape:
+    name: circle
+    radius: 0.2
+  state:
+  - 2.0
+  - 2.0
+  - 0.7853981633974483
+  goal:
+  - 18.0
+  - 18.0
+  - 0.0
+  goal_threshold: 0.3
+  vel_min:
+  - 0
+  - -1.5
+  vel_max:
+  - 1
+  - 1.5
+  acce:
+  - 1.5
+  - 3.0
+  plot:
+    show_trajectory: true
+    show_goal: true
+obstacle:
+- static: true
+  shape:
+    name: rectangle
+    length: 1.5230431013537729
+    width: 0.6878547807803672
+  state:
+  - 14.635948603904906
+  - 6.864743680588955
+  - 0
+- static: true
+  shape:
+    name: rectangle
+    length: 0.8415003656736169
+    width: 1.195840935105935
+  state:
+  - 6.960706919753214
+  - 15.166056041381205
+  - 0
+- static: true
+  shape:
+    name: rectangle
+    length: 0.9071093138611731
+    width: 0.8032981298180953
+  state:
+  - 4.280067018953736
+  - 15.156077111133602
+  - 0
+- static: true
+  shape:
+    name: rectangle
+    length: 1.588440424337227
+    width: 1.3915291147285336
+  state:
+  - 14.763898086416834
+  - 14.411228764995311
+  - 0
+- static: true
+  shape:
+    name: rectangle
+    length: 0.69400723306036
+    width: 1.744589642227166
+  state:
+  - 5.367028165102464
+  - 10.523615367534344
+  - 0
+- static: true
+  shape:
+    name: rectangle
+    length: 0.6764535356526094
+    width: 1.0494519800600803
+  state:
+  - 4.620497473078643
+  - 13.643609082646533
+  - 0
+- static: true
+  shape:
+    name: rectangle
+    length: 1.5186722004615416
+    width: 1.7538255472232476
+  state:
+  - 15.324408047435876
+  - 13.76340698796011
+  - 0
+- static: true
+  shape:
+    name: rectangle
+    length: 1.5607504303831081
+    width: 1.7152982606542344
+  state:
+  - 10.542363944943535
+  - 13.508972537891946
+  - 0
+- static: true
+  shape:
+    name: rectangle
+    length: 0.7714053621766833
+    width: 1.5492372555274623
+  state:
+  - 15.416431049307953
+  - 8.656139085299163
+  - 0
+- static: true
+  shape:
+    name: rectangle
+    length: 1.0474459403084289
+    width: 0.6767468623790585
+  state:
+  - 6.491628928740706
+  - 11.801248937973034
+  - 0
+- static: true
+  shape:
+    name: rectangle
+    length: 1.405038662260833
+    width: 1.4092204652401779
+  state:
+  - 3.2498500273656115
+  - 4.303737727094065
+  - 0
+- static: true
+  shape:
+    name: rectangle
+    length: 1.7432194953247953
+    width: 1.350280582403602
+  state:
+  - 16.15780975734962
+  - 10.952470160041395
+  - 0
+- static: true
+  shape:
+    name: rectangle
+    length: 1.703047271123785
+    width: 1.1949980916665033
+  state:
+  - 9.338051177526252
+  - 12.458346244961767
+  - 0
+- static: true
+  shape:
+    name: rectangle
+    length: 1.7216520110614026
+    width: 1.0162447115712578
+  state:
+  - 8.971068081378796
+  - 11.402673722457045
+  - 0
+- static: true
+  shape:
+    name: rectangle
+    length: 1.3466562823300217
+    width: 1.7435920536327716
+  state:
+  - 16.922282001282774
+  - 8.67688973388875
+  - 0
+- static: true
+  shape:
+    name: rectangle
+    length: 1.5774498482770105
+    width: 1.0702746956256641
+  state:
+  - 14.351947311979927
+  - 3.5142719567186784
+  - 0
+- static: true
+  shape:
+    name: rectangle
+    length: 0.9553610821902623
+    width: 0.7181736432826048
+  state:
+  - 11.907983646039625
+  - 4.350325743137285
+  - 0
+- static: true
+  shape:
+    name: rectangle
+    length: 1.497943113319344
+    width: 1.692631109267836
+  state:
+  - 7.24245951577707
+  - 15.478589472360884
+  - 0
+- static: true
+  shape:
+    name: rectangle
+    length: 1.6281670678321865
+    width: 1.4719681094431007
+  state:
+  - 11.169600727213282
+  - 16.20065559648919
+  - 0
+- static: true
+  shape:
+    name: rectangle
+    length: 1.419582970610692
+    width: 1.2094681612617695
+  state:
+  - 10.093793985609844
+  - 9.199087755622285
+  - 0
+- static: true
+  shape:
+    name: rectangle
+    length: 1.0884330147603323
+    width: 0.7157366221303652
+  state:
+  - 13.705850321274378
+  - 16.993360452390327
+  - 0
+- static: true
+  shape:
+    name: rectangle
+    length: 1.3742112085495322
+    width: 0.834636639110993
+  state:
+  - 4.366802244566584
+  - 5.339539747060919
+  - 0

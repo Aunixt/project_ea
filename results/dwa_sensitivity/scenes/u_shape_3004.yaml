@@ -1,0 +1,62 @@
+world:
+  width: 20
+  height: 20
+  step_time: 0.1
+  sample_time: 0.1
+  collision_mode: stop
+  control_mode: auto
+robot:
+  kinematics:
+    name: diff
+  shape:
+    name: circle
+    radius: 0.2
+  state:
+  - 10.50831550659164
+  - 9.0
+  - 1.5707963267948966
+  goal:
+  - 10.7029833678748
+  - 17.5
+  - 0.0
+  goal_threshold: 0.3
+  vel_min:
+  - 0
+  - -1.5
+  vel_max:
+  - 1
+  - 1.5
+  acce:
+  - 1.5
+  - 3.0
+  plot:
+    show_trajectory: true
+    show_goal: true
+obstacle:
+- static: true
+  shape:
+    name: rectangle
+    length: 6.2948758735416686
+    width: 0.4
+  state:
+  - 10.7029833678748
+  - 12.986888409694131
+  - 0
+- static: true
+  shape:
+    name: rectangle
+    length: 0.4
+    width: 7.040594622037149
+  state:
+  - 7.755545431103966
+  - 9.466591098675558
+  - 0
+- static: true
+  shape:
+    name: rectangle
+    length: 0.4
+    width: 7.040594622037149
+  state:
+  - 13.650421304645635
+  - 9.466591098675558
+  - 0
