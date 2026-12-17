@@ -46,10 +46,10 @@ def case(index, followup=False):
     return Scene(kind, seed, [2.,10.,0.], [18.,10.,0.], walls), (mover,)
 
 
-def schedule(part, followup=False):
-    methods = ["rrt_online","rrt_cost"]
-    if followup:
-        methods.append("rrt_cached")
+def schedule(part, followup=False, *, archived=False):
+    methods = ["rrt_online","rrt_cached"]
+    if archived:  # Preserve the original shuffled order for saved P4 traces only.
+        methods = ["rrt_online","rrt_cost"] + (["rrt_cached"] if followup else [])
     for i in range((80 if followup else 0)+part,100,4):
         scene, movers = case(i, followup)
         for seed in (47, 89):
@@ -94,15 +94,18 @@ def combine(root, destination):
 def verify(folder, followup=False):
     if not __debug__:
         raise RuntimeError("Verification requires assertions")
-    tasks = (task for part in range(4) for task in schedule(part, followup))
     rows = records(folder/"episodes.csv")
+    archived = any(r["method"]=="rrt_cost" for r in rows)
+    tasks = (task for part in range(4) for task in schedule(part, followup, archived=archived))
     with ZipFile(folder/"traces.zip") as archive:
-        assert len(set(archive.namelist())) == len(rows) == (120 if followup else 400)
+        assert len(set(archive.namelist())) == len(rows) == ((120 if archived else 80) if followup else 400)
         for (scene, movers, seed, method), row in zip(tasks, rows, strict=True):
             assert row["trace_id"] == f"{scene.name}__{method}__s{seed}"
             assert (row["scene"],int(row["seed"]),row["method"],int(row["algorithm_seed"])) == (
                 scene.kind,scene.seed,method,seed)
-            assert json.loads(row["parameters_json"]) == load_method(method).Parameters().dict()
+            # The cached controller inherited the same parameter schema and defaults.
+            schema = "rrt_cached" if method=="rrt_cost" else method
+            assert json.loads(row["parameters_json"]) == load_method(schema).Parameters().dict()
             with np.load(BytesIO(archive.read(row["trace_id"]+".npz"))) as data:
                 check_episode(row, scene, movers, data)
                 if row["failure_reason"] != "planning_failure":

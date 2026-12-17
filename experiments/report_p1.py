@@ -123,7 +123,10 @@ def gallery(folder):
     a.text(31,2.46,"峰值 |vω|",ha="center",fontsize=9)
     a.set_xticks([0,5,10,15,20,25])
     b.set_title("迎面相遇  /  新场景 6002，机器人与障碍物边缘净距",loc="left",pad=12)
-    for k,name,c in [("fusion","忽略动态物体",NAVY),("reactive","仅用位置",RED),("predict","匀速预测",TEAL)]:
+    curves = [("online","固定阈值",NAVY),("cached","自适应决策",TEAL)]
+    if "fusion" in examples:  # Historical P1 archive
+        curves = [("fusion","忽略动态物体",NAVY),("reactive","仅用位置",RED),("predict","匀速预测",TEAL)]
+    for k,name,c in curves:
         gaps = examples[k]
         t = np.arange(len(gaps))*.1
         b.plot(t,gaps,color=c,lw=2,label=name)

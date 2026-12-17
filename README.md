@@ -8,21 +8,29 @@
 
 已经在本机搭建独立环境并完成 100 次正式运行：三类场景各 10 个实例、两种方法，以及同一组 10 个狭窄通道实例上的三档避障权重实验。中档结果复用主实验，故总计 100 次。失败和超时均保存。
 
-## RRT 拓展实验（2026-12-17）
+## RRT 方法选择
 
-[P4 自适应等待与独立测试](results/p4_20261217/README.md)使用 `rrt_cost` 比较继续等待和换路的预计耗时。用 `rrt_online` 复现固定阈值策略。建议以 `rrt_cached` 演示自适应决策，它会在停车位置和障碍预测不变时复用绕行路线。
+| 场景 | 方法 | 用途 |
+|---|---|---|
+| 静态基线 | `rrt_connect` | RRT-Connect 规划，Pure Pursuit 跟踪 |
+| 静态窄门 | `rrt_guided` | 可见入口引导、出口复用与自适应限速 |
+| 动态避障 | `rrt_online` | 预测 DWA、固定等待阈值和在线重规划 |
+| 动态决策 | `rrt_cached` | 比较等待与绕行成本，复用仍然有效的候选路线 |
+
+静态方法不读取移动障碍物。动态演示可以从 `rrt_online` 开始，观察等待与绕行决策时选 `rrt_cached`。
 
 ```powershell
+python run.py demo --scene narrow --method rrt_guided --seed 8000 --algorithm-seed 31 --show-path
 python run.py demo --scene door_detour --method rrt_cached --seed 9100 --algorithm-seed 17 --show-path --speed 4
-python run.py demo --scene door_reopen --method rrt_cost --seed 9101 --wait-seconds 1.5 --max-wait 7 --switch-penalty 0.8 --output results/runs/cost_demo01
-python run.py compare --suite doors --methods rrt_online rrt_cost --algorithm-seed 17 --replan-iterations 650 --output results/runs/cost_pair01
+python run.py compare --suite static --methods rrt_connect rrt_guided --algorithm-seed 17 --output results/runs/static_pair01
+python run.py compare --suite doors --methods rrt_online rrt_cached --algorithm-seed 17 --output results/runs/doors_pair01
 ```
 
 ### 命令行调参
 
 `demo` 和 `compare` 均支持下列控制器选项。批量比较时只传所选方法都支持的参数，配置会写入 `episodes.csv` 的 `parameters_json`。单次演示可用 `--output` 指定新目录保留 CSV 和轨迹，省略则沿用 `results/demo`，同名轨迹会更新。
 
-| 用途 | 参数与 rrt_cost 默认值 |
+| 用途 | 参数与 rrt_cached 默认值 |
 |---|---|
 | RRT 搜索 | `--max-iterations 5000`、`--step-size 0.7`、`--goal-bias 0.1`、`--passage-bias 0.15`、`--path-margin 0.22` |
 | 预测余量 | `--buffer-rate 0.12`（米/秒） |
@@ -32,33 +40,11 @@ python run.py compare --suite doors --methods rrt_online rrt_cost --algorithm-se
 
 完整选项见 `python run.py --help`。对照实验使用固定地图集，`--seed` 仅用于单次演示。若需要比较两种算法在各自默认阈值下的表现，请省略 `--wait-seconds`。
 
-[P3 动态堵门与在线重规划](results/p3_20261217/README.md)使用 `rrt_online`。短暂停靠时减速等待，持续堵门或跟踪停滞时从当前位置重算路线。新增的 `doors` 测试集独立于原有 `dynamic` 测试集。
+### 历史实验
 
-```powershell
-python run.py demo --scene door_detour --method rrt_online --seed 9100 --algorithm-seed 17 --show
-python run.py compare --suite doors --methods rrt_guarded rrt_online --algorithm-seed 17 --output results/runs/doors_check
-```
+[P1 采样与跟踪](results/p1_20261217/README.md) · [P2 窄门与避障](results/p2_20261217/README.md) · [P3 在线重规划](results/p3_20261217/README.md) · [P4 等待成本与泛化](results/p4_20261217/README.md)
 
-[P2 连续窄门与预测避障](results/p2_20261217/README.md)记录 270 个闭环回合和 600 次规划。静态连续窄门可选 `rrt_guided`，动态场景可选 `rrt_guarded`。两种方法分别验证全局搜索与局部避障，保留 P1 方法做对照。
-
-[P1 算法设计、对照结果、图表和复现命令](results/p1_20261217/README.md)。主实验包含 4,200 次采样规划和 570 个闭环回合，另有 60 个双门追加回合。原版 `rrt_connect` 保持可用。
-
-| 命令行方法 | 适用场景 |
-|---|---|
-| `rrt_cached` | 自适应决策，复用仍有效的绕行路线 |
-| `rrt_cost` | 估计动态占道时间，比较等待和可行绕行路线的成本 |
-| `rrt_online` | 动态堵门等待、停滞检测、在线 RRT-Connect 重规划与预测 DWA |
-| `rrt_guided` | 检查窄门入口可见性，记住已穿过的门，复用出口连接双向树 |
-| `rrt_guarded` | 在预测 DWA 中随时间增加动态净距余量 |
-| `rrt_adaptive` | 配对窄门引导、失败反馈和自适应 Pure Pursuit 限速 |
-| `rrt_dwa` | RRT 路线引导基础 DWA，默认忽略移动障碍物 |
-| `rrt_predictive` | 同样的 RRT 路线与 DWA，增加匀速预测和侧向避让 |
-
-```powershell
-.\.venv\Scripts\python.exe run.py demo --scene narrow --method rrt_guided --seed 8000 --algorithm-seed 31
-.\.venv\Scripts\python.exe run.py demo --scene head_on --method rrt_guarded --seed 3002 --algorithm-seed 17
-.\.venv\Scripts\python.exe run.py compare --suite dynamic --methods rrt_predictive rrt_guarded --output results/runs/rrt_dynamic02
-```
+历史结果保留当时的方法名称。复现原实验时请使用各存档标注的提交。当前实验脚本只运行上表的 RRT 方法。
 
 ## 协作开发
 
@@ -69,7 +55,7 @@ python run.py compare --suite doors --methods rrt_guarded rrt_online --algorithm
 .\.venv\Scripts\python.exe run.py compare --suite dynamic --methods dwa astar_dwa --output results/runs/dynamic01
 ```
 
-动态测试含横穿、迎面、追赶各 5 个实例。基础控制器保留静态决策逻辑，动态场景预期会出现碰撞。RRT 分支可用 `rrt_predictive` 试验预测避障。静态结果和原报告仍使用原来的地图与算法。
+动态测试含横穿、迎面、追赶各 5 个实例。基础控制器保留静态决策逻辑，动态场景预期会出现碰撞。RRT 分支可用 `rrt_online` 试验预测避障。静态结果和原报告仍使用原来的地图与算法。
 
 ## 先看什么
 

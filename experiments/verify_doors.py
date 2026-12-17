@@ -62,8 +62,10 @@ def verify(folder, archive=None):
     if not __debug__:
         raise RuntimeError("Verification requires assertions")
     rows = records(folder/"episodes.csv")
+    # Original P3 archives used the predictor without online replanning.
+    comparison = "rrt_guarded" if any(r["method"]=="rrt_guarded" for r in rows) else "rrt_cached"
     expected = {(kind, seed, method) for kind in DOOR_KINDS for seed in DOOR_SEEDS
-                for method in ("rrt_guarded", "rrt_online")}
+                for method in (comparison, "rrt_online")}
     if archive:
         assert len(archive.namelist())==len(expected)
     for row in rows:
@@ -71,7 +73,13 @@ def verify(folder, archive=None):
         expected.remove((kind, seed, method))
         scene = generate(kind, seed)
         assert int(row["algorithm_seed"])==17 and row["trace_id"]==f"{scene.name}__{method}__s17"
-        assert json.loads(row["parameters_json"])==load_method(method).Parameters().dict()
+        if method=="rrt_guarded":
+            params = load_method("rrt_online").Parameters().dict()
+            for field in ("wait_seconds", "retry_seconds", "replan_iterations", "stall_seconds"):
+                del params[field]
+        else:
+            params = load_method(method).Parameters().dict()
+        assert json.loads(row["parameters_json"])==params
         filename = row["trace_id"]+".npz"
         file = BytesIO(archive.read(filename)) if archive else folder/"traces"/filename
         with np.load(file) as data:

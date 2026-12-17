@@ -68,7 +68,7 @@ def blocks():
 def schedule():
     rng = np.random.default_rng(1712)
     for suite, scene, movers, seed in blocks():
-        variants = ("rrt_predictive", "rrt_guarded") if movers else ("rrt_adaptive", "rrt_guided")
+        variants = ("rrt_online", "rrt_cached") if movers else ("rrt_connect", "rrt_guided")
         for method in rng.permutation(variants).tolist():
             budget = 5000 if movers or suite == "static" else 200
             yield suite, scene, movers, seed, method, load_method(method).Parameters(max_iterations=budget)

@@ -1,5 +1,5 @@
 """Observation-driven yielding and replanning on top of predictive DWA."""
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 import math
 
 import numpy as np
@@ -8,13 +8,16 @@ from ...environment.swept_disc import SweptDisc
 from ...environment.worlds import DT, RADIUS, clearance
 from .. import PlanningFailure
 from ..rrt_connect import rrt_connect
-from ..rrt_dwa import dense_path
-from ..rrt_dwa.motion import MotionDWA, predicted_clearance
-from ..rrt_guarded import Parameters as Guarded
+from ..dwa import Parameters as LocalParameters
+from ..rrt_connect.parameters import RRTParameters
+from .motion import MotionDWA, dense_path, predicted_clearance
 
 
 @dataclass(frozen=True)
-class Parameters(Guarded):
+class Parameters(RRTParameters):
+    local: LocalParameters = field(default_factory=LocalParameters)
+    motion: str = "predict"
+    buffer_rate: float = 0.12
     wait_seconds: float = 2.5
     stall_seconds: float = 3.
     retry_seconds: float = 2.
@@ -22,6 +25,10 @@ class Parameters(Guarded):
 
     def __post_init__(self):
         super().__post_init__()
+        if self.motion != "predict":
+            raise ValueError("Online replanning requires velocity prediction")
+        if not math.isfinite(self.buffer_rate) or self.buffer_rate < 0:
+            raise ValueError("buffer_rate must be nonnegative and finite")
         for value in (self.wait_seconds, self.stall_seconds, self.retry_seconds):
             if not math.isfinite(value) or value <= 0:
                 raise ValueError("Wait, stall and retry intervals must be positive and finite")

@@ -20,7 +20,7 @@ from .verify_p1 import check_episode, records
 def replay_search(scene, params, seed, method):
     stats = SearchStats()
     try:
-        path = rrt_connect(scene, params, seed, adaptive=True, guided=method=="rrt_guided",
+        path = rrt_connect(scene, params, seed, adaptive=method=="rrt_guided", guided=method=="rrt_guided",
                            stats=stats)
     except PlanningFailure:
         path = np.empty((0, 2))

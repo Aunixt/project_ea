@@ -9,7 +9,7 @@ import numpy as np
 
 from navlab.evaluation.p1_maps import gates
 from navlab.evaluation.runner import run, write_csv
-from navlab.methods.rrt_adaptive import Parameters
+from navlab.methods.rrt_guided import Parameters
 from .verify_p1 import check_episode, records
 
 
@@ -26,7 +26,7 @@ def follow_up(folder):
     with ZipFile(folder/"traces.zip","x") as archive:
         for scene,seed,budget in tasks():
             path = folder/"traces"/str(budget)
-            row = run(scene,"rrt_adaptive",Parameters(max_iterations=budget),path,algorithm_seed=seed)
+            row = run(scene,"rrt_guided",Parameters(max_iterations=budget),path,algorithm_seed=seed)
             file = path/(row["trace_id"]+".npz")
             key = file.relative_to(folder).as_posix()
             archive.write(file,key)
@@ -40,7 +40,7 @@ def verify(folder):
     rows = records(folder/"episodes.csv")
     with ZipFile(folder/"traces.zip") as archive:
         for (scene,seed,budget),r in zip(tasks(),rows,strict=True):
-            key = f"traces/{budget}/{scene.name}__rrt_adaptive__s{seed}.npz"
+            key = f"traces/{budget}/{scene.name}__rrt_guided__s{seed}.npz"
             assert r["trace_file"]==key and int(r["budget"])==budget
             assert json.loads(r["parameters_json"])==Parameters(max_iterations=budget).dict()
             with np.load(BytesIO(archive.read(key))) as data:

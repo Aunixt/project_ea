@@ -12,6 +12,10 @@ from navlab.environment.worlds import Scene
 
 
 class MethodTests(unittest.TestCase):
+    def test_representative_rrt_methods(self):
+        self.assertEqual({m for m in METHODS if m.startswith("rrt_")},
+                         {"rrt_connect", "rrt_guided", "rrt_online", "rrt_cached"})
+
     def test_each_method_can_start_on_an_open_map(self):
         self.assertTrue({"dwa", "astar_dwa"}.issubset(METHODS))
         for name in METHODS:

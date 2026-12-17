@@ -5,6 +5,16 @@ from ...environment.worlds import RADIUS
 from ..dwa import DWA
 
 
+def dense_path(path, spacing=0.2):
+    """Preserve corners while matching the nominal A* grid resolution for DWA."""
+    points = [path[0]]
+    for a, b in zip(path, path[1:]):
+        n = int(np.ceil(np.linalg.norm(b-a)/spacing))
+        if n:
+            points.extend(np.linspace(a, b, n+1)[1:])
+    return np.asarray(points)
+
+
 def predicted_clearance(position, trajectories, observation, predict, *, buffer_rate=0.):
     """Minimum relative segment distance per candidate, including the first step."""
     times = observation.dt*np.arange(1, trajectories.shape[1]+1)

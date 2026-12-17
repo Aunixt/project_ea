@@ -149,7 +149,7 @@ def check(folder, archive=None):
         file = BytesIO(archive.read(key)) if archive else folder/key
         with np.load(file) as trace:
             path = check_episode(r,scene,movers,trace)
-        if (suite=="static" and variant in ("original","fast","speed","fusion")) or movers:
+        if (suite=="static" and variant in ("original","fast","speed")) or movers:
             np.testing.assert_array_equal(paths.setdefault(scene.name,path),path)
     print(f"PASS {len(grid)} planning records and {len(rows)} complete simulator traces")
 

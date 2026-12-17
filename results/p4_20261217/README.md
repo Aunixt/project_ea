@@ -1,6 +1,8 @@
 # P4 等待、绕行与新地图测试
 
-在 [rrt_online](../../navlab/methods/rrt_online/__init__.py) 的预测 DWA 和在线搜索基础上，加入 [rrt_cost](../../navlab/methods/rrt_cost/__init__.py) 进行时间比较。追加的 [rrt_cached](../../navlab/methods/rrt_cached/__init__.py) 在车辆和障碍物预测范围都没有变化时复用候选路线。
+> 历史实验。下文方法名、参数与复现命令对应[提交 `128598b`](https://github.com/Aunixt/project_ea/tree/128598b8d3af2c11c88a358f08551c0b594b3f43)。当前可选方法见[项目首页](../../README.md)。
+
+在 [rrt_online](https://github.com/Aunixt/project_ea/blob/128598b8d3af2c11c88a358f08551c0b594b3f43/navlab/methods/rrt_online/__init__.py) 的预测 DWA 和在线搜索基础上，加入 [rrt_cost](https://github.com/Aunixt/project_ea/blob/128598b8d3af2c11c88a358f08551c0b594b3f43/navlab/methods/rrt_cost/__init__.py) 进行时间比较。追加的 [rrt_cached](https://github.com/Aunixt/project_ea/blob/128598b8d3af2c11c88a358f08551c0b594b3f43/navlab/methods/rrt_cached/__init__.py) 在车辆和障碍物预测范围都没有变化时复用候选路线。
 
 ## 决策依据
 
@@ -63,4 +65,4 @@ python -m experiments.p4 tmp/repeat_cache --followup --pack-to results/runs/cach
 python -m experiments.p4_summary results/runs/cache_repeat
 ```
 
-[实验脚本](../../experiments/p4.py)按地图分成四组。本次四组并发执行。P95、P99 由各方法在对应场景的所有控制步耗时汇总，受机器负载影响。时间、里程和最小净距仅在共同到达的回合上配对统计。所有结论限于仿真条件，未覆盖真实传感器误差、突然转向或无法绕行的永久堵塞。
+[实验脚本](https://github.com/Aunixt/project_ea/blob/128598b8d3af2c11c88a358f08551c0b594b3f43/experiments/p4.py)按地图分成四组。本次四组并发执行。P95、P99 由各方法在对应场景的所有控制步耗时汇总，受机器负载影响。时间、里程和最小净距仅在共同到达的回合上配对统计。所有结论限于仿真条件，未覆盖真实传感器误差、突然转向或无法绕行的永久堵塞。

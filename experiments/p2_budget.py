@@ -7,7 +7,7 @@ import numpy as np
 
 from navlab.evaluation.p1_sampling import check_path
 from navlab.evaluation.runner import write_csv
-from navlab.methods.rrt_adaptive import Parameters
+from navlab.methods.rrt_connect import Parameters
 from .p2 import replay_search
 from .p2_cases import blocks
 from .verify_p1 import records
@@ -20,7 +20,7 @@ def evaluate():
             continue
         for budget in (200, 500, 1000, 5000):
             params = Parameters(max_iterations=budget)
-            for method in rng.permutation(["rrt_adaptive", "rrt_guided"]).tolist():
+            for method in rng.permutation(["rrt_connect", "rrt_guided"]).tolist():
                 path, stats = replay_search(scene, params, seed, method)
                 length, gap = check_path(scene, path, params.path_margin) if len(path) else ("", "")
                 yield dict(suite=suite, scene=scene.name, seed=seed, budget=budget, method=method,
@@ -45,7 +45,7 @@ def sweep(folder, verify_only):
     print(len(rows), "planning trials")
     for budget in (200, 500, 1000, 5000):
         for suite in ("double", "triple", "jitter"):
-            print(budget, suite, *(counts[budget, suite, m] for m in ("rrt_adaptive", "rrt_guided")))
+            print(budget, suite, *(counts[budget, suite, m] for m in ("rrt_connect", "rrt_guided")))
 
 
 if __name__ == "__main__":

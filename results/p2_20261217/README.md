@@ -1,5 +1,7 @@
 # RRT-Connect 连续窄门和预测避障实验
 
+> 历史实验。下文方法名、参数与复现命令对应[提交 `cab01a1`](https://github.com/Aunixt/project_ea/tree/cab01a11eaae023813b5385bc57d99d2d7a1e7e2)。当前可选方法见[项目首页](../../README.md)。
+
 **选方法。** 静态地图里有连续窄门时用 `rrt_guided`，它沿用自适应 Pure Pursuit。面对匀速移动的圆形障碍物时用 `rrt_guarded`，它沿用原 RRT 全局路线和预测 DWA。两项改动分开测试。静态跟踪器不读取动态障碍物。
 
 ![测试地图上的实际路线与 45 组动态净距配对](comparison.png)
@@ -10,7 +12,7 @@
 
 上轮双门失败的三组在 200 次迭代内没有找到路线。欧氏距离最近的节点可能被墙挡住。同一棵树也可能反复抽中已经通过的门。
 
-[引导逻辑](../../navlab/methods/rrt_connect/guidance.py)在[原搜索](../../navlab/methods/rrt_connect/planner.py)中按需启用。保留初期较宽的搜索余量、随机探索、失败反馈和双向扩展。
+[引导逻辑](https://github.com/Aunixt/project_ea/blob/cab01a11eaae023813b5385bc57d99d2d7a1e7e2/navlab/methods/rrt_connect/guidance.py)在[原搜索](https://github.com/Aunixt/project_ea/blob/cab01a11eaae023813b5385bc57d99d2d7a1e7e2/navlab/methods/rrt_connect/planner.py)中按需启用。保留初期较宽的搜索余量、随机探索、失败反馈和双向扩展。
 
 1. 在门两侧各预留半个前视距离，默认 0.25 m。如果新增线段会碰到障碍，保留原端点。
 2. 抽到门后，分别检查两侧最近的四个树节点以及本树最近四个出口，优先选距离短且整段可通行的接近路线。如果候选全被挡住，这次改用均匀随机采样。
@@ -44,7 +46,7 @@
 
 ## 2　给较远的动态预测多留空间
 
-[动态净距计算](../../navlab/methods/rrt_dwa/motion.py)先按当前观测速度外推。对每个时间段，计算机器人与障碍物相对运动线段到原点的最小距离，减去两者半径和，再减去 `buffer_rate × 时间段结束时刻`。最后才对障碍物和时间取最小值，沿用预测 DWA 的代价和可行性判断。默认每秒额外预留 0.12 m，预测 2 s 时为 0.24 m。设成 0 可恢复原版。该系数是启发式参数。
+[动态净距计算](https://github.com/Aunixt/project_ea/blob/cab01a11eaae023813b5385bc57d99d2d7a1e7e2/navlab/methods/rrt_dwa/motion.py)先按当前观测速度外推。对每个时间段，计算机器人与障碍物相对运动线段到原点的最小距离，减去两者半径和，再减去 `buffer_rate × 时间段结束时刻`。最后才对障碍物和时间取最小值，沿用预测 DWA 的代价和可行性判断。默认每秒额外预留 0.12 m，预测 2 s 时为 0.24 m。设成 0 可恢复原版。该系数是启发式参数。
 
 | 动态场景 | 两版各自到达 | 平均最小动态净距（米），原版 → 新版 | 平均到达时间（秒），原版 → 新版 |
 |---|---:|---:|---:|
@@ -56,9 +58,9 @@
 
 ## 复核和复现
 
-- [场景与顺序](../../experiments/p2_cases.py)按地图和规划种子配对，组内随机排序。双门与规则三门用于开发，种子为 11、12、13。另测三门随机改变位置、宽度和墙厚，地图种子 8100–8114。普通静态地图种子 8000–8004。单障碍复用 P1，两障碍地图种子 8200–8214。重复种子不增加独立地图数。
+- [场景与顺序](https://github.com/Aunixt/project_ea/blob/cab01a11eaae023813b5385bc57d99d2d7a1e7e2/experiments/p2_cases.py)按地图和规划种子配对，组内随机排序。双门与规则三门用于开发，种子为 11、12、13。另测三门随机改变位置、宽度和墙厚，地图种子 8100–8114。普通静态地图种子 8000–8004。单障碍复用 P1，两障碍地图种子 8200–8214。重复种子不增加独立地图数。
 - [回合表](episodes.csv)、[轨迹](traces.zip)、[源码散列](manifest.json)、[规划预算明细](budgets.csv)。压缩包中的文件名为 `trace_id` 加 `.npz`。所有回合都保留，包括零步规划失败。首次试跑在导出新地图时遇到数值类型问题，修正后从头运行，表内只收录完整批次。
-- [复核程序](../../experiments/p2.py)使用独立几何计算检查路径、相对运动、净距、速度、加速度、积分及终止原因。计数来自计时之外的确定性重放，路径与存档逐点比较。所有 270 回合均无碰撞。另用[预算脚本](../../experiments/p2_budget.py)重算 600 组搜索统计。
+- [复核程序](https://github.com/Aunixt/project_ea/blob/cab01a11eaae023813b5385bc57d99d2d7a1e7e2/experiments/p2.py)使用独立几何计算检查路径、相对运动、净距、速度、加速度、积分及终止原因。计数来自计时之外的确定性重放，路径与存档逐点比较。所有 270 回合均无碰撞。另用[预算脚本](https://github.com/Aunixt/project_ea/blob/cab01a11eaae023813b5385bc57d99d2d7a1e7e2/experiments/p2_budget.py)重算 600 组搜索统计。
 
 在仓库根目录运行，使用本次实验对应的提交 `cab01a1`（校验包含源码散列），不加 Python 的 `-O` 选项。
 

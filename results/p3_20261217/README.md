@@ -1,6 +1,8 @@
 # 动态堵门与在线重规划
 
-新增方法 [rrt_online](../../navlab/methods/rrt_online/__init__.py) 使用引导式 RRT-Connect 规划初始路线，用带动态余量的预测 DWA 跟踪。控制器只接收当前状态、上一步速度和当下观测。障碍物的停靠和恢复计划只在[仿真场景](../../navlab/environment/doorways.py)中使用。
+> 历史实验。下文方法名、参数与复现命令对应[提交 `4fb0db2`](https://github.com/Aunixt/project_ea/tree/4fb0db213613a4adc5c0f8a4a0618c3fe0172d3a)。当前可选方法见[项目首页](../../README.md)。
+
+新增方法 [rrt_online](https://github.com/Aunixt/project_ea/blob/4fb0db213613a4adc5c0f8a4a0618c3fe0172d3a/navlab/methods/rrt_online/__init__.py) 使用引导式 RRT-Connect 规划初始路线，用带动态余量的预测 DWA 跟踪。控制器只接收当前状态、上一步速度和当下观测。障碍物的停靠和恢复计划只在[仿真场景](https://github.com/Aunixt/project_ea/blob/4fb0db213613a4adc5c0f8a4a0618c3fe0172d3a/navlab/environment/doorways.py)中使用。
 
 ![相同门口下，短暂停靠和持续封堵的轨迹](door_paths.png)
 
@@ -43,4 +45,4 @@ $py = '.\.venv\Scripts\python.exe'
 
 [回合表](episodes.csv)里 `wait_s` 记录主动让行时长，`replan_attempts` 和 `replan_successes` 为搜索尝试和成功换路次数。[轨迹存档](traces.zip)中每个文件名为 `trace_id` 加 `.npz`。初始路线保存在 `global_path`，`wait_steps` 标记让行步，`replan_steps`、`replan_reasons`、`replan_ok` 记录搜索时刻、触发原因和结果。每次成功的替代路线保存在 `route_<步号>`。
 
-[复核程序](../../experiments/verify_doors.py)检查输入配对、逐步运动、墙体及移动物体净距、制动动作、重规划起终点和门口通行行为。存档仅包含分开计算靠近和停靠时长、增加离开趋势判断后的完整一轮。
+[复核程序](https://github.com/Aunixt/project_ea/blob/4fb0db213613a4adc5c0f8a4a0618c3fe0172d3a/experiments/verify_doors.py)检查输入配对、逐步运动、墙体及移动物体净距、制动动作、重规划起终点和门口通行行为。存档仅包含分开计算靠近和停靠时长、增加离开趋势判断后的完整一轮。

@@ -58,4 +58,4 @@ def build(scene, parameters, seed):
 
 运行器传入 [Observation](navlab/observation.py)。控制器可读取 `observation.time`、`observation.dt` 和 `observation.obstacles`。每个障碍物含 `id`、`position`、`velocity` 和 `radius`。静态地图的障碍物元组为空，静态矩形仍从 `scene.rectangles` 获取。仅使用当前观测做预测，不要在算法中读取场景种子推算未来轨迹。旧版双参数 `decide` 仍可运行。
 
-基础控制器保留静态决策逻辑，动态场景用来检查观测、时间同步和碰撞记录。通过场景不代表已实现动态避障。RRT 分支的 `rrt_predictive` 是 RRT 引导的局部预测对照，保留 `predictive_dwa/` 供组员独立开发。DWA 新增的 `moving_cost` 默认返回 0。动态碰撞根据双方每步实际位移的相对线段最短距离判断，物理接触与算法安全裕量分开。CSV 额外记录 `min_dynamic_clearance_m`，轨迹 `moving_obstacles` 的维度为 `(步数+1, 障碍物数, 5)`，最后一维依次为 x、y、vx、vy、半径。
+基础控制器保留静态决策逻辑，动态场景用来检查观测、时间同步和碰撞记录。通过场景不代表已实现动态避障。RRT 分支用 `rrt_online` 和 `rrt_cached` 对比固定阈值与自适应决策，保留 `predictive_dwa/` 供组员独立开发。DWA 新增的 `moving_cost` 默认返回 0。动态碰撞根据双方每步实际位移的相对线段最短距离判断，物理接触与算法安全裕量分开。CSV 额外记录 `min_dynamic_clearance_m`，轨迹 `moving_obstacles` 的维度为 `(步数+1, 障碍物数, 5)`，最后一维依次为 x、y、vx、vy、半径。

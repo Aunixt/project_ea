@@ -6,10 +6,10 @@ from navlab.environment.swept_disc import SweptDisc
 from navlab.environment.worlds import Scene, generate
 from navlab.evaluation.p1_maps import gates
 from navlab.evaluation.p1_sampling import check_path
-from navlab.methods import PlanningFailure, rrt_adaptive, rrt_guarded, rrt_guided, rrt_predictive
+from navlab.methods import PlanningFailure, rrt_guided, rrt_online
 from navlab.methods.rrt_connect.guidance import PassageGuide
 from navlab.methods.rrt_connect.planner import _Tree, rrt_connect, SearchStats
-from navlab.methods.rrt_dwa.motion import predicted_clearance
+from navlab.methods.rrt_online.motion import MotionDWA, dense_path, predicted_clearance
 from navlab.observation import MovingObstacle, Observation
 
 
@@ -20,7 +20,7 @@ class GuidedSearchTests(unittest.TestCase):
             with self.subTest(i=i, seed=seed):
                 scene = gates(i, .9, True)
                 with self.assertRaises(PlanningFailure):
-                    rrt_adaptive.build(scene, p, seed)
+                    rrt_connect(scene, p, seed, adaptive=True)
                 stats = SearchStats()
                 path = rrt_connect(scene, p, seed, adaptive=True, guided=True, stats=stats)
                 check_path(scene, path, p.path_margin)
@@ -56,7 +56,7 @@ class GuidedSearchTests(unittest.TestCase):
         scene = Scene("solid", 4, [2., 10., 0.], [18., 10., 0.], [[10., 10., 1., 8.]])
         p = rrt_guided.Parameters()
         np.testing.assert_array_equal(rrt_guided.build(scene, p, 3)[1],
-                                      rrt_adaptive.build(scene, p, 3)[1])
+                                      rrt_connect(scene, p, 3, adaptive=True))
 
 
 class PredictionBufferTests(unittest.TestCase):
@@ -73,10 +73,10 @@ class PredictionBufferTests(unittest.TestCase):
     def test_zero_rate_reproduces_predictive_and_invalid_rates_rejected(self):
         for rate in (-.1, np.nan, np.inf):
             with self.assertRaises(ValueError):
-                rrt_guarded.Parameters(buffer_rate=rate)
+                rrt_online.Parameters(buffer_rate=rate)
         scene = generate("head_on", 3002)
-        baseline, _ = rrt_predictive.build(scene, rrt_predictive.Parameters(), 0)
-        guarded, _ = rrt_guarded.build(scene, rrt_guarded.Parameters(buffer_rate=0.), 0)
+        baseline = MotionDWA(scene, rrt_online.Parameters().local, dense_path(rrt_connect(scene)), 'predict')
+        guarded, _ = rrt_online.build(scene, rrt_online.Parameters(buffer_rate=0.), 0)
         obs = Observation(0., .1, (MovingObstacle(0, (10., 10.), (-.5, 0.), .3),))
         state = np.array([8., 10., 0.])
         previous = np.array([.9, .1])

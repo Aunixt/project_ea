@@ -10,8 +10,7 @@ import numpy as np
 from navlab.cli_options import add_options, parse_options
 from navlab.environment.worlds import generate
 from navlab.evaluation import runner
-from navlab.methods.rrt_cost import Parameters, build, exit_delay
-from navlab.methods.rrt_cached import build as build_cached
+from navlab.methods.rrt_cached import Parameters, build, exit_delay
 from experiments.p4 import schedule
 
 
@@ -45,7 +44,7 @@ class CostTests(unittest.TestCase):
     def test_cache_requires_unchanged_pose_and_forecast(self):
         scene = generate("door_detour", 9100)
         p = Parameters()
-        planner, _ = build_cached(scene, p, 17)
+        planner, _ = build(scene, p, 17)
         with patch("navlab.methods.rrt_online.rrt_connect", return_value=np.ones((2,2))) as search:
             planner._find_route(scene, p, 18)
             planner._find_route(scene, p, 19)
@@ -70,9 +69,9 @@ class CostTests(unittest.TestCase):
     def test_parameters(self):
         parser = argparse.ArgumentParser()
         add_options(parser)
-        parser.set_defaults(command="demo", method="rrt_cost", show=False, seed=0, algorithm_seed=17)
+        parser.set_defaults(command="demo", method="rrt_cached", show=False, seed=0, algorithm_seed=17)
         args = parser.parse_args(["--max-iterations","450","--wait-seconds","1.4"])
-        p = parse_options(args)["rrt_cost"]
+        p = parse_options(args)["rrt_cached"]
         self.assertEqual((p.max_iterations,p.wait_seconds), (450,1.4))
         args.method = "rrt_guided"
         with self.assertRaises(ValueError):
@@ -87,6 +86,6 @@ class CostTests(unittest.TestCase):
                 patch.object(runner, "SEEDS", [13]), patch.object(runner, "run") as run:
             run.return_value = dict(trace_id="test", failure_reason="")
             p = Parameters(max_iterations=444)
-            runner.compare(["rrt_cost","rrt_online"],Path(folder)/"new",parameters={"rrt_cost":p})
+            runner.compare(["rrt_cached","rrt_online"],Path(folder)/"new",parameters={"rrt_cached":p})
             self.assertIs(run.call_args_list[0].args[2],p)
             self.assertIsNone(run.call_args_list[1].args[2])

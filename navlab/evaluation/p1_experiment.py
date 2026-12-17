@@ -12,8 +12,7 @@ import numpy as np
 from ..environment.worlds import ROOT, generate
 from ..environment.obstacles import DYNAMIC_KINDS, DYNAMIC_SEEDS, initial_obstacles
 from ..methods.rrt_connect import Parameters as RRT
-from ..methods.rrt_adaptive import Parameters as Adaptive
-from ..methods.rrt_dwa import Parameters as Fusion
+from ..methods.rrt_guided import Parameters as Guided
 from ..methods import load_method
 from .p1_maps import gates, moving_case
 from .p1_sampling import sampling
@@ -21,22 +20,20 @@ from .runner import KINDS, run, write_csv
 
 STATIC = {
     "original": ("rrt_connect", RRT()),
-    "fast": ("rrt_adaptive", Adaptive(adaptive_sampling=False, adaptive_speed=False)),
-    "speed": ("rrt_adaptive", Adaptive(adaptive_sampling=False)),
-    "full": ("rrt_adaptive", Adaptive()),
-    "fusion": ("rrt_dwa", Fusion()),
+    "fast": ("rrt_guided", Guided(adaptive_sampling=False, adaptive_speed=False)),
+    "speed": ("rrt_guided", Guided(adaptive_sampling=False)),
+    "full": ("rrt_guided", Guided()),
     "astar": ("astar_dwa", None),
     "local": ("dwa", None),
 }
 PASSAGE = {
     "uniform": ("rrt_connect", RRT(passage_bias=0., max_iterations=200)),
     "fixed15": ("rrt_connect", RRT(max_iterations=200)),
-    "adaptive": ("rrt_adaptive", Adaptive(max_iterations=200,adaptive_speed=False,speed_limit=.8)),
+    "adaptive": ("rrt_guided", Guided(max_iterations=200,adaptive_speed=False,speed_limit=.8)),
 }
 MOVING = {
-    "original": STATIC["original"], "fusion": STATIC["fusion"],
-    "reactive": ("rrt_dwa", Fusion(motion="reactive")),
-    "predict": ("rrt_predictive", None),
+    "online": ("rrt_online", None),
+    "cached": ("rrt_cached", None),
 }
 
 

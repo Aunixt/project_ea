@@ -10,11 +10,11 @@ from navlab.environment.worlds import Scene, generate
 from navlab.evaluation.p1_sampling import check_path
 from navlab.evaluation.runner import run
 from navlab.methods import PlanningFailure
-from navlab.methods.rrt_adaptive import Parameters, AdaptivePursuit, build
+from navlab.methods.rrt_guided import Parameters, AdaptivePursuit, build
 from navlab.methods.rrt_connect import rrt_connect
 from navlab.methods.rrt_connect.planner import SearchStats
-from navlab.methods.rrt_dwa import dense_path
-from navlab.methods.rrt_dwa.motion import predicted_clearance
+from navlab.methods.rrt_online.motion import dense_path
+from navlab.methods.rrt_online.motion import predicted_clearance
 from navlab.observation import MovingObstacle, Observation
 
 
@@ -24,7 +24,7 @@ class P1Tests(unittest.TestCase):
                       [[10.,4.775,1.,9.55],[10.,15.225,1.,9.55]])
         p = Parameters(max_iterations=200)
         stats = SearchStats()
-        path = rrt_connect(scene,p,1,adaptive=True,stats=stats)
+        path = rrt_connect(scene,p,1,adaptive=True,guided=True,stats=stats)
         np.testing.assert_array_equal(path,build(scene,p,1)[1])
         check_path(scene,path,p.path_margin)
         self.assertGreater(stats.passage_draws,0)
@@ -86,11 +86,11 @@ class P1Tests(unittest.TestCase):
 
     def test_prediction_and_static_fallback(self):
         with tempfile.TemporaryDirectory() as folder:
-            row = run(generate("head_on",3002),"rrt_predictive",None,folder)
+            row = run(generate("head_on",3002),"rrt_online",None,folder)
             self.assertEqual(row["success"],1)
             self.assertGreater(row["min_dynamic_clearance_m"],0.)
             paths = []
-            for method in ["rrt_dwa","rrt_predictive"]:
+            for method in ["rrt_cached","rrt_online"]:
                 row = run(generate("narrow",13),method,None,folder)
                 with np.load(Path(folder)/(row["trace_id"]+".npz")) as trace:
                     paths.append(trace["states"])
