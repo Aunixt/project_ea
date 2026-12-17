@@ -78,12 +78,24 @@ class Online(MotionDWA):
             t = np.clip((delta @ velocity)/max(velocity @ velocity, 1e-12), 0., .7)
             if np.any(np.linalg.norm(delta-t[:, None]*velocity, axis=1) <= radius):
                 blocked = True
+                self._conflict(delta, velocity, radius)
                 if np.linalg.norm(velocity) < .05:
                     stopped = True
                 # Skip a retry if the observed motion will soon clear the guide.
                 if np.any(np.linalg.norm(delta-self.p.horizon*velocity, axis=1) <= radius):
                     obstructed_later = True
         return blocked, stopped, obstructed_later
+
+    def _conflict(self, delta, velocity, radius):
+        pass  # Hook for cost-aware controllers.
+
+    def _accept(self, path, reason):
+        return True
+
+    def _should_search(self, now, stopped, later):
+        parked = stopped and now-self.stopped_since >= self.options.wait_seconds
+        prolonged = later and now-self.wait_since >= self.options.wait_seconds+self.options.stall_seconds
+        return parked or prolonged
 
     def _brake(self, state, previous, observation):
         # Simulate reachable braking to rest, then hold for the prediction horizon.
@@ -105,6 +117,9 @@ class Online(MotionDWA):
                                   buffer_rate=self.buffer_rate)[0]
         return action if gap > self.p.safety_margin else None
 
+    def _find_route(self, snapshot, parameters, seed):
+        return rrt_connect(snapshot, parameters, seed, adaptive=True, guided=True)
+
     def _replan(self, state, obstacles, reason):
         # Keep the real scene unchanged. A failed query never destroys the old guide.
         boxes = [forecast_box(obj) for obj in obstacles]
@@ -113,14 +128,16 @@ class Online(MotionDWA):
         p = replace(self.options, max_iterations=self.options.replan_iterations)
         seed = self.seed+len(self.attempts)+1
         try:
-            path = rrt_connect(snapshot, p, seed, adaptive=True, guided=True)
+            path = self._find_route(snapshot, p, seed)
         except PlanningFailure:
             self.attempts.append((self.tick, reason, False))
             self.failures += 1
         else:
-            self.attempts.append((self.tick, reason, True))
-            self.routes.append((self.tick, path))
-            self._install(path)
+            accepted = self._accept(path, reason)
+            self.attempts.append((self.tick, reason, accepted))
+            if accepted:
+                self.routes.append((self.tick, path))
+                self._install(path)
             self.failures = 0
         backoff = 2**min(3, max(0, self.failures-1))
         self.next_try = self.tick*DT+self.options.retry_seconds*backoff
@@ -152,14 +169,11 @@ class Online(MotionDWA):
                 self.last_motion = now
             self.wait_since = None
         reason = None
-        parked = stopped and now-self.stopped_since >= self.options.wait_seconds
-        prolonged = (obstructed_later and
-                     now-self.wait_since >= self.options.wait_seconds+self.options.stall_seconds)
-        if parked or prolonged:
+        if self._should_search(now, stopped, obstructed_later):
             reason = "blocked"
         elif not blocked and now-self.last_motion >= self.options.stall_seconds:
             reason = "stalled"
-        if reason and now >= self.next_try and math.dist(state[:2], self.scene.goal[:2]) >= .3:
+        if reason and now+1e-9 >= self.next_try and math.dist(state[:2], self.scene.goal[:2]) >= .3:
             self._replan(state, obstacles, reason)
         action = None
         if self.wait_since is not None:

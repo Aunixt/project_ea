@@ -1,0 +1,52 @@
+"""CLI overrides shared by demo and paired comparisons."""
+from .methods import load_method
+
+OPTIONS = {
+    "max_iterations": (int, "Initial RRT iteration limit"),
+    "step_size": (float, "RRT extension distance (m)"),
+    "goal_bias": (float, "Goal sampling probability"),
+    "passage_bias": (float, "Base passage sampling probability"),
+    "path_margin": (float, "Extra global clearance (m)"),
+    "buffer_rate": (float, "Extra prediction margin per second (m/s)"),
+    "wait_seconds": (float, "Stationary blockage threshold (s)"),
+    "stall_seconds": (float, "No progress threshold (s)"),
+    "retry_seconds": (float, "Initial replan retry interval (s)"),
+    "replan_iterations": (int, "Iteration limit per retry"),
+    "max_wait": (float, "Accept a feasible bypass after this delay (s)"),
+    "route_speed": (float, "Speed estimate used in cost comparison (m/s)"),
+    "switch_penalty": (float, "Cost of changing routes (s)"),
+}
+
+
+def add_options(parser):
+    group = parser.add_argument_group("planner overrides for demo and compare")
+    for key, (cast, description) in OPTIONS.items():
+        group.add_argument("--"+key.replace("_", "-"), type=cast, help=description)
+    parser.add_argument("--speed", type=int, help="Render every N control steps (demo only)")
+    parser.add_argument("--show-path", action="store_true", help="Show active global route in demo")
+
+
+def parse_options(args):
+    if args.command != "demo" and (args.show or args.show_path or args.speed is not None):
+        raise ValueError("--show, --show-path and --speed require demo")
+    if args.speed is not None and args.speed < 1:
+        raise ValueError("--speed must be a positive integer")
+    if (args.seed is not None and args.seed < 0) or (args.algorithm_seed is not None and args.algorithm_seed < 0):
+        raise ValueError("Seeds must be nonnegative")
+    if args.command == "compare" and args.seed is not None:
+        raise ValueError("--seed is for demo. compare uses fixed map seeds")
+    if args.show_path and args.method == "dwa":
+        raise ValueError("dwa does not produce a global route")
+    overrides = {key: vars(args)[key] for key in OPTIONS if vars(args)[key] is not None}
+    if not overrides:
+        return {}
+    if args.command not in ("demo","compare"):
+        raise ValueError("Planner overrides require demo or compare")
+    result = {}
+    for name in ([args.method] if args.command=="demo" else args.methods or []):
+        plugin = load_method(name)
+        unsupported = overrides.keys()-plugin.Parameters().dict().keys()
+        if unsupported:
+            raise ValueError(f"{name} does not support {sorted(unsupported)}")
+        result[name] = plugin.Parameters(**overrides)
+    return result

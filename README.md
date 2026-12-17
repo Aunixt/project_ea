@@ -10,6 +10,28 @@
 
 ## RRT 拓展实验（2026-12-17）
 
+[P4 自适应等待与独立测试](results/p4_20261217/README.md)使用 `rrt_cost` 比较继续等待和换路的预计耗时。用 `rrt_online` 复现固定阈值策略。建议以 `rrt_cached` 演示自适应决策，它会在停车位置和障碍预测不变时复用绕行路线。
+
+```powershell
+python run.py demo --scene door_detour --method rrt_cached --seed 9100 --algorithm-seed 17 --show-path --speed 4
+python run.py demo --scene door_reopen --method rrt_cost --seed 9101 --wait-seconds 1.5 --max-wait 7 --switch-penalty 0.8 --output results/runs/cost_demo01
+python run.py compare --suite doors --methods rrt_online rrt_cost --algorithm-seed 17 --replan-iterations 650 --output results/runs/cost_pair01
+```
+
+### 命令行调参
+
+`demo` 和 `compare` 均支持下列控制器选项。批量比较时只传所选方法都支持的参数，配置会写入 `episodes.csv` 的 `parameters_json`。单次演示可用 `--output` 指定新目录保留 CSV 和轨迹，省略则沿用 `results/demo`，同名轨迹会更新。
+
+| 用途 | 参数与 rrt_cost 默认值 |
+|---|---|
+| RRT 搜索 | `--max-iterations 5000`、`--step-size 0.7`、`--goal-bias 0.1`、`--passage-bias 0.15`、`--path-margin 0.22` |
+| 预测余量 | `--buffer-rate 0.12`（米/秒） |
+| 在线重规划 | `--wait-seconds 1`、`--stall-seconds 3`、`--retry-seconds 2`、`--replan-iterations 650` |
+| 成本决策 | `--max-wait 7`、`--route-speed 0.85`（估计行驶速度）、`--switch-penalty 0.6`（秒） |
+| 演示窗口 | `--show-path` 叠加当前全局路线，`--speed N` 每 N 个控制步渲染一次。两者均自动打开窗口，不改变仿真步长，实际播放倍速受机器性能影响 |
+
+完整选项见 `python run.py --help`。对照实验使用固定地图集，`--seed` 仅用于单次演示。若需要比较两种算法在各自默认阈值下的表现，请省略 `--wait-seconds`。
+
 [P3 动态堵门与在线重规划](results/p3_20261217/README.md)使用 `rrt_online`。短暂停靠时减速等待，持续堵门或跟踪停滞时从当前位置重算路线。新增的 `doors` 测试集独立于原有 `dynamic` 测试集。
 
 ```powershell
@@ -23,6 +45,8 @@ python run.py compare --suite doors --methods rrt_guarded rrt_online --algorithm
 
 | 命令行方法 | 适用场景 |
 |---|---|
+| `rrt_cached` | 自适应决策，复用仍有效的绕行路线 |
+| `rrt_cost` | 估计动态占道时间，比较等待和可行绕行路线的成本 |
 | `rrt_online` | 动态堵门等待、停滞检测、在线 RRT-Connect 重规划与预测 DWA |
 | `rrt_guided` | 检查窄门入口可见性，记住已穿过的门，复用出口连接双向树 |
 | `rrt_guarded` | 在预测 DWA 中随时间增加动态净距余量 |

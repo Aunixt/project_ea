@@ -29,7 +29,7 @@ SEEDS = list(range(1000,1010))
 WEIGHTS = (0.1,0.4,1.0)
 
 
-def run(scene, method, parameters, output, display=False, algorithm_seed=None, *, movers=None):
+def run(scene, method, parameters, output, display=False, algorithm_seed=None, *, movers=None, show_path=False, speed=1):
     if display:
         # Let Matplotlib choose an installed GUI first. A shell or earlier
         # headless run may have explicitly selected the non-interactive Agg.
@@ -115,7 +115,11 @@ def run(scene, method, parameters, output, display=False, algorithm_seed=None, *
                     history.append(observation)
                 min_clearance = min(min_clearance,segment_clearance)
                 states.append(current)
-                if display:
+                if display and (step % speed == 0 or step == 1199 or robot.collision_flag
+                                or segment_clearance <= 0 or np.linalg.norm(current[:2]-scene.goal[:2]) < .3):
+                    if show_path and path is not None:
+                        guide = getattr(planner, "path", path)
+                        env.draw_trajectory(np.asarray(guide).T, "b--", refresh=True)
                     env.render(0.001)
                 if robot.collision_flag or segment_clearance <= 0:
                     reason = "collision"
@@ -255,12 +259,19 @@ def evaluate():
     print("All episodes saved, including failures.",flush=True)
 
 
-def demo(kind="u_shape",seed=1000,method="astar_dwa",display=False,algorithm_seed=None):
-    row=run(generate(kind,seed),method,None,ROOT/"results"/"demo",display,algorithm_seed)
+def demo(kind="u_shape",seed=1000,method="astar_dwa",display=False,algorithm_seed=None,
+         *, parameters=None, show_path=False, speed=1, output=None):
+    destination = Path(output) if output else ROOT/"results"/"demo"
+    if output:
+        destination.mkdir(exist_ok=False, parents=True)
+    row=run(generate(kind,seed),method,parameters,destination,display,algorithm_seed,
+            show_path=show_path, speed=speed)
+    if output:
+        write_csv([row],destination/"episodes.csv")
     print(json.dumps(row,ensure_ascii=False,indent=2))
 
 
-def compare(methods, output, algorithm_seed=None, suite="static"):
+def compare(methods, output, algorithm_seed=None, suite="static", *, parameters=None):
     """Run the same scenarios for everyone without touching the original report."""
     if suite == "static":
         kinds, seeds = KINDS, SEEDS
@@ -282,7 +293,7 @@ def compare(methods, output, algorithm_seed=None, suite="static"):
             # Rotate the starting method to distribute cold starts.
             first = index % len(methods)
             for method in methods[first:] + methods[:first]:
-                row = run(generate(kind,seed), method, None, destination/"traces",
+                row = run(generate(kind,seed), method, (parameters or {}).get(method), destination/"traces",
                           algorithm_seed=algorithm_seed)
                 rows.append(row)
                 write_csv(rows, destination/"episodes.csv")
