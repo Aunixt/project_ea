@@ -14,7 +14,6 @@ import platform
 import subprocess
 import sys
 
-os.environ.setdefault("MPLBACKEND","Agg")
 import irsim
 import numpy as np
 
@@ -31,6 +30,17 @@ WEIGHTS = (0.1,0.4,1.0)
 
 
 def run(scene, method, parameters, output, display=False, algorithm_seed=None, *, movers=None):
+    if display:
+        # Let Matplotlib choose an installed GUI first. A shell or earlier
+        # headless run may have explicitly selected the non-interactive Agg.
+        import matplotlib.pyplot as plt
+        if plt.get_backend().lower() == "agg":
+            try:
+                plt.switch_backend("TkAgg")
+            except ImportError as exc:
+                raise RuntimeError(
+                    "--show requires a GUI backend. Enable Tk or Qt, or run without --show."
+                ) from exc
     plugin = load_method(method)
     if parameters is None:
         parameters = plugin.Parameters()
@@ -118,7 +128,8 @@ def run(scene, method, parameters, output, display=False, algorithm_seed=None, *
                     reason = "timeout_stalled"
     finally:
         if display:
-            env.end(0)
+            # IR-SIM calls plt.pause in display mode. Zero waits indefinitely.
+            env.end(1.0)
     states = np.asarray(states)
     tag = plugin.trace_tag(parameters, seed) if hasattr(plugin, "trace_tag") else f"s{seed}"
     trace_id = f"{scene.name}__{method}__{tag}"

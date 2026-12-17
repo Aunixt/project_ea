@@ -74,12 +74,10 @@ Set-Location 'D:\project_ea'
 如果希望打开实时 IR-SIM 窗口：
 
 ```powershell
-$env:MPLBACKEND = 'TkAgg'
 .\.venv\Scripts\python.exe run.py demo --scene random --seed 1000 --method astar_dwa --show
-Remove-Item Env:\MPLBACKEND
 ```
 
-实时窗口需要 Python 带有 Tk。已完成的批量实验和动画生成使用 Agg，不依赖桌面窗口。
+实时演示使用 Matplotlib 的交互窗口，当前后端为 Agg 时尝试切换至 TkAgg。最后一帧停留 1 秒后自动关闭并输出结果。去掉 `--show` 可无窗口运行。
 
 ## 在新电脑安装
 
@@ -182,7 +180,7 @@ NPZ 可以用 `numpy.load` 读取，`states` 为 `[x,y,theta]`，包含初始状
 .\.venv\Scripts\python.exe run.py evaluate-third --repetitions 3
 ```
 
-也可用 `--output results/my_rrt_run` 指定新的评测目录；已有目录会直接拒绝，保留旧实验。实时显示方式与原演示一致，设置 `MPLBACKEND=TkAgg` 后在 `demo` 命令末尾添加 `--show`。新增实现使用现有依赖。
+也可用 `--output results/my_rrt_run` 指定新的评测目录；已有目录会直接拒绝，保留旧实验。在 `demo` 命令末尾添加 `--show` 即可打开实时窗口。新增实现使用现有依赖。
 
 ### 算法与约束
 
