@@ -1,0 +1,28 @@
+{
+  "map_seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004,
+    1005,
+    1006,
+    1007,
+    1008,
+    1009
+  ],
+  "algorithm_seed": 17,
+  "methods": [
+    "neupan",
+    "exact_mppi",
+    "rrt_connect",
+    "dwa"
+  ],
+  "u_direct": [
+    "neupan",
+    "exact_mppi"
+  ],
+  "jobs": 2,
+  "cpu_groups": [],
+  "python": "3.12.16 (main, Oct 26 2026, 14:10:56) [MSC v.1944 64 bit (AMD64)]"
+}

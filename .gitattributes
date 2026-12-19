@@ -1,2 +1,5 @@
 # The saved SHA256 checks refer to the original bytes, including line endings.
 results/rrt_connect_*/source/** -text
+results/point_cloud/*/* -text whitespace=cr-at-eol
+navlab/methods/*/*.patch text eol=lf -whitespace
+navlab/methods/neupan/model/*.pth binary

@@ -1,5 +1,5 @@
 """IR-SIM integration, paired evaluation, raw per-episode and per-step records."""
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
 from datetime import datetime
 from pathlib import Path
 from time import perf_counter
@@ -29,7 +29,14 @@ SEEDS = list(range(1000,1010))
 WEIGHTS = (0.1,0.4,1.0)
 
 
-def run(scene, method, parameters, output, display=False, algorithm_seed=None, *, movers=None, show_path=False, speed=1):
+@dataclass(frozen=True)
+class SharedRoute:
+    path: np.ndarray | None
+    planning_ms: float
+
+
+def run(scene, method, parameters, output, display=False, algorithm_seed=None, *, movers=None,
+        show_path=False, speed=1, shared_route=None):
     if display:
         # Let Matplotlib choose an installed GUI first. A shell or earlier
         # headless run may have explicitly selected the non-interactive Agg.
@@ -55,11 +62,23 @@ def run(scene, method, parameters, output, display=False, algorithm_seed=None, *
     planning_failure = False
     path = None
     try:
-        planner, path = plugin.build(scene, parameters, seed)
+        if shared_route is None:
+            planner, path = plugin.build(scene, parameters, seed)
+        elif shared_route.path is None:
+            raise PlanningFailure("The shared RRT-Connect search failed")
+        else:
+            planner, path = plugin.build(scene, parameters, seed, shared_path=shared_route.path)
     except PlanningFailure:
         planning_failure = True
         planner = None
     planning_ms = (perf_counter()-init_start)*1000
+    if shared_route is not None:
+        planning_ms += shared_route.planning_ms
+    backend_setup_ms = None
+    if hasattr(planner, "prepare_backend"):
+        setup_start = perf_counter()
+        planner.prepare_backend()
+        backend_setup_ms = (perf_counter() - setup_start) * 1000
     env = irsim.make(str(scene_file),display=display,headless=not display,log_level="ERROR",seed=scene.seed)
     robot = env.robot
     objects = env.obstacle_list[len(scene.rectangles):]
@@ -166,6 +185,10 @@ def run(scene, method, parameters, output, display=False, algorithm_seed=None, *
         row["min_dynamic_clearance_m"] = min_dynamic
     if hasattr(planner, "navigation_metrics"):
         row.update(planner.navigation_metrics())
+    if backend_setup_ms is not None:
+        row["backend_setup_ms"] = backend_setup_ms
+    if shared_route is not None:
+        row["shared_rrt_planning_ms"] = shared_route.planning_ms
     if method not in BASELINE_METHODS:
         row["algorithm_seed"] = seed
     return row

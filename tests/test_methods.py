@@ -18,7 +18,8 @@ class MethodTests(unittest.TestCase):
 
     def test_each_method_can_start_on_an_open_map(self):
         self.assertTrue({"dwa", "astar_dwa"}.issubset(METHODS))
-        for name in METHODS:
+        # Optional learned and JIT backends have separate integration checks.
+        for name in (method for method in METHODS if method not in {"neupan", "exact_mppi"}):
             with self.subTest(method=name):
                 scene = Scene("open", 4, [2., 2., 0.], [6., 2., 0.], [])
                 plugin = load_method(name)

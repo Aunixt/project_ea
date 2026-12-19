@@ -1,0 +1,5 @@
+# CPU execution of the JAX core. Use Python 3.12.
+ir-sim==2.12.1
+jax==0.12.1
+PyYAML>=6.0
+shapely>=2.1.2

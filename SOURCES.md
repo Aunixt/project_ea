@@ -61,3 +61,10 @@ AI 协助实现等待判断、动态场景停靠控制、在线 RRT-Connect 重�
 ## P4 自适应等待与泛化实验
 
 AI 协助完成时间代价比较、命令行参数、仿真、复核和测试。实验按地图与规划种子配对，方法顺序随机，沿用上文 experimental-design 技能的实验设计原则。见 [P4 实验记录](results/p4_20261217/README.md)。
+
+## 静态点云导航
+
+- [NeuPAN 论文](https://ieeexplore.ieee.org/abstract/document/10938329/) 与 [hanruihua/NeuPAN](https://github.com/hanruihua/NeuPAN/tree/d225c3862654ade30ccd19455997f615a689a670)。`robot.patch` 修改速度下界和半空间归一化。DUNE 权重由作业 A 的外包十六边形几何样本训练，训练配置与脚本随插件提供。
+- [EXACT-MPPI 论文](https://arxiv.org/abs/2605.29663) 与 [caseypen/EXACT-mppi](https://github.com/caseypen/EXACT-mppi/tree/fcd3989eecb2f26e113dfe81ec192895301e558e)。使用 Map 3 参数模板和 JAX 核心。`circle.patch` 增加圆形距离、预测速度约束、配对转向采样和满速候选。
+
+两份补丁中的上游代码及其修改沿用上游 GPLv3 许可，见 [NeuPAN 许可](https://github.com/hanruihua/NeuPAN/blob/d225c3862654ade30ccd19455997f615a689a670/LICENSE) 和 [EXACT-MPPI 许可](navlab/methods/GPL-3.0.txt)。AI 协助适配接口、生成补丁、训练与评测脚本、运行仿真、汇总数据、编写测试和说明。见[复现与归档](results/point_cloud/README.md)。

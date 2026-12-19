@@ -2,6 +2,14 @@
 from .methods import load_method
 
 OPTIONS = {
+    "steering_accel": (float, "Paired EXACT-MPPI prediction angular acceleration limit (rad/s^2)"),
+    "cruise_fraction": (float, "Fraction of paired EXACT-MPPI proposals at maximum speed"),
+    "paired_margin": (float, "Soft obstacle clearance for paired EXACT-MPPI (m)"),
+    "footprint": (str, "EXACT-MPPI footprint: polygon or circle"),
+    "profile": (str, "EXACT-MPPI cost profile: base, cruise, smooth, bounded or paired"),
+    "batch_size": (int, "EXACT-MPPI trajectory samples"),
+    "time_steps": (int, "EXACT-MPPI prediction steps"),
+    "guidance": (str, "Point-cloud planner reference: direct goal or rrt"),
     "max_iterations": (int, "Initial RRT iteration limit"),
     "step_size": (float, "RRT extension distance (m)"),
     "goal_bias": (float, "Goal sampling probability"),
