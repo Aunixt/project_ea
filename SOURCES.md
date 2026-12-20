@@ -20,7 +20,9 @@ AI 协助梳理作业要求、搭建环境、编写并重构仿真和算法代�
 
 ## RRT-Connect 与动态避障
 
-基于双向 RRT-Connect 与 Pure Pursuit 实现窄门采样、路径跟踪和速度控制。在线版本复用 DWA，通过当前观测估计短期相对运动，计算等待与绕行成本。AI 协助实现、调参与轨迹复核。
+- [Kuffner 与 LaValle（2000）](https://kuffner.org/james/plan/index.php)：*RRT-Connect: An Efficient Approach to Single-Query Path Planning*, IEEE ICRA, 995–1001。参考起终点双树与 `EXTEND`/`CONNECT` 思路，在二维静态地图上独立编写，未复用第三方代码仓库。
+- [Coulter（1992）](https://publications.ri.cmu.edu/implementation-of-the-pure-pursuit-path-tracking-algorithm)：*Implementation of the Pure Pursuit Path Tracking Algorithm*, CMU-RI-TR-92-01。参考前视点与曲率几何思路，自行实现差速指令转换、局部进度、限速与制动安全检查，未复用第三方代码仓库。
+- 基于上述自研实现进一步加入窄门采样引导、动态障碍预测（复用 DWA）、堵门在线重规划与候选路线缓存。AI 协助实现、调参与轨迹复核。
 
 ## 静态点云导航
 

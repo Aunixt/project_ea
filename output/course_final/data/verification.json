@@ -1,0 +1,13 @@
+{
+  "episodes": 920,
+  "unique_job_ids": 920,
+  "success": 844,
+  "collisions": 3,
+  "budget_failures": 11,
+  "independent_trace_audit": "passed 920 trajectories",
+  "shared_path_equality": "passed",
+  "xlsx_reimport": "passed all 63 groups",
+  "artifact_figures": 12,
+  "local_markdown_links": "passed",
+  "algorithm_commit": "d0365116f0098f72e145943978c59890890dcb51"
+}

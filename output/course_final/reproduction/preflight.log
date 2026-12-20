@@ -1,0 +1,36 @@
+﻿python.exe : ...................[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the num
+ber of trajectory samples, setting it to the maximum number of samples (15).[0m
+所在位置 行:16 字符: 1
++ & $py -m unittest discover -s tests 2>&1 | Out-File -Encoding utf8 tm ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (..................mples (15).[0m:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+.[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, sett
+ing it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[1] narrow_13__dwa__w0.4 success
+[2] narrow_13__astar_dwa__w0.4 success
+.......D:\conda_envs\ml\Lib\site-packages\cvxpylayers\interfaces\diffcp_if.py:58: DeprecationWarning: __array__ impleme
+ntation doesn't accept a copy keyword, so passing copy=False failed. __array__ must implement 'dtype' and 'copy' keywor
+d arguments. To learn more, see the migration guide https://numpy.org/devdocs/numpy_2_0_migration_guide.html#adapting-t
+o-changes-in-the-copy-keyword
+  con_vals_i = np.array(con_values[:, i])
+D:\conda_envs\ml\Lib\site-packages\cvxpylayers\interfaces\diffcp_if.py:59: DeprecationWarning: __array__ implementation
+ doesn't accept a copy keyword, so passing copy=False failed. __array__ must implement 'dtype' and 'copy' keyword argum
+ents. To learn more, see the migration guide https://numpy.org/devdocs/numpy_2_0_migration_guide.html#adapting-to-chang
+es-in-the-copy-keyword
+  lin_vals_i = np.array(lin_obj_values[:-1, i])
+initial path is not set, generate path with the current state
+[1] test success
+[2] test success
+[1] narrow_13__dwa__w0.4 success
+[2] narrow_13__rrt_connect__s0 success
+..................................................
+----------------------------------------------------------------------
+Ran 77 tests in 60.132s
+
+OK

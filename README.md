@@ -1,10 +1,12 @@
 # 移动机器人避障导航
 
-四组导航算法共用 IR-SIM 差速机器人、地图与评测接口。默认无窗口运行。建议先用 `astar_dwa` 体验静态绕障，再用 `rrt_cached` 观察动态堵门时的等待和绕行。
+本项目基于 `IR-SIM 2.12.1` 实现并对比四组差速移动机器人避障导航方法，共用统一的地图生成、运动约束、动态障碍调度与评测接口。默认无窗口运行。建议先用 `astar_dwa` 体验静态绕障，再用 `rrt_cached` 观察动态堵门时的等待和绕行。
+
+当前统一算法实现对应主线提交 `d036511`；正式 920 回合评测与报告生成脚本（`course_*.py`、`course_methods.md`）保存在 `experiment/course-final` 分支。
 
 ## 快速开始
 
-在仓库根目录打开 PowerShell，使用 Python 3.13。
+在仓库根目录打开 PowerShell。基础套件（不含点云后端）支持 **Python 3.12 / 3.13**；如需完整复现包含 `NeuPAN` 与 `EXACT-MPPI` 的 920 回合正式实验，请使用 **Python 3.12** 并按[独立环境说明](POINT_CLOUD.md)安装点云依赖。
 
 ```powershell
 py -3.13 -m venv .venv
@@ -46,7 +48,30 @@ $py = '.\.venv\Scripts\python.exe'
 
 单次演示默认写到 `results/demo/`，同名轨迹会更新。指定 `--output` 可另存到新目录。`results/` 和 `output/` 默认不提交。
 
-## 测试
+## 正式 920 回合评测与报告生成
+
+正式课程实验在 Python 3.12（含点云依赖）下运行，全部结果、审计表、图表、研究报告和归档包输出到 `output/course_final/`：
+
+```powershell
+python course_run.py
+python course_audit.py
+python course_report.py plots
+python course_report.py report
+python course_video.py
+python course_report.py pack
+```
+
+主要交付物位置：
+
+- `output/course_final/项目研究报告.md`：完整研究报告（含四方向专项消融汇总附录 A）
+- `output/course_final/演示视频.mp4`：1080p 高清演示视频（约 2 分 43 秒，由 `course_video.py` 从已审计轨迹渲染）
+- `output/course_final/data/`：逐回合 `episodes.csv`、汇总 `summary.csv`、配对 `paired.csv`、失败明细 `failures.csv`、`budget_failures.csv` 及冻结配置清单
+- `output/course_final/figures/`：全部结果图与轨迹图（PNG 与 SVG）
+- `output/course_final/实验结果汇总.xlsx`：公式核验的汇总工作簿
+- `output/course_final/reproduction/`：复现脚本、源码快照 `source.zip` 与说明文档
+- `output/course_final/原始轨迹与场景.zip`：920 回合原始轨迹 NPZ 与场景数据
+
+## 测试与基线验证
 
 ```powershell
 & $py -m unittest discover -s tests -v
@@ -55,25 +80,23 @@ $py = '.\.venv\Scripts\python.exe'
 
 未安装可选点云后端时，对应测试会跳过。
 
-## 基线与验证
-
 | 命令 | 用途 |
 | --- | --- |
 | `run.py pilot` | 用地图种子 11、12、13 做 6 次预实验，默认写入 `results/runs/pilot/`。 |
 | `run.py evaluate` | 运行 DWA 有无 A* 引导的 60 次静态对照，再对 10 张窄门地图补做两个权重水平，共 100 次。默认写入 `results/runs/baseline/`。 |
 | `run.py verify` | 检查几何、地图可行性、差速运动和碰撞。若存在默认基线，另核对其 100 条记录和轨迹。 |
 
-`compare`、`pilot`、`evaluate` 使用新目录，重复运行请用 `--output` 换目录。要复核某次自定义基线，可依次执行下面两条命令。`verify --output` 只接受 `evaluate` 生成的完整基线。
+`compare`、`pilot`、`evaluate` 使用新目录，重复运行请用 `--output` 换目录。批量结果包括 `episodes.csv`、`traces/*.npz` 和 `traces/scenes/`。
 
-```powershell
-& $py run.py evaluate --output results/runs/baseline02
-& $py run.py verify --output results/runs/baseline02
-```
+## 代码、来源与分支专项实验
 
-批量结果包括 `episodes.csv`、`traces/*.npz` 和 `traces/scenes/`。轨迹包含位姿、请求与实际速度、决策耗时和全局路径。各回合按场景、地图种子和算法配对。运行产生的数据默认留在本地，需要共享的正式数据请单独归档。
+[算法目录](navlab/methods/) · [协作接口](CONTRIBUTING.md) · [来源与许可](SOURCES.md) · [点云安装与运行](POINT_CLOUD.md)
 
-## 代码与来源
+各方向的专项消融脚本与历史归档保留在独立分支中，核心结论已整理至正式报告附录 A（不与 920 回合留出主实验混表）：
 
-[算法目录](navlab/methods/) · [协作接口](CONTRIBUTING.md) · [来源与许可](SOURCES.md)
-
-历史实验和专项脚本保留在 [DWA](https://github.com/Aunixt/project_ea/tree/DWA)、[APF](https://github.com/Aunixt/project_ea/tree/APF)、[RRT](https://github.com/Aunixt/project_ea/tree/feature/rrt-connect) 和 [点云](https://github.com/Aunixt/project_ea/tree/feature/neupan) 分支。
+| 分支 | 对应方向 | 主要专项实验内容 |
+| --- | --- | --- |
+| [`DWA`](https://github.com/Aunixt/project_ea/tree/DWA) | DWA（蒋锦豪） | 预测时域五档对照（0.5–5 s）、路径偏离代价形式对照（终点/均值/最大值） |
+| [`APF`](https://github.com/Aunixt/project_ea/tree/APF) | APF（石禾言） | 50 张独立随机图扩展稳定性测试、窄门斥力系数与沿墙速度单因素入口 |
+| [`feature/rrt-connect`](https://github.com/Aunixt/project_ea/tree/feature/rrt-connect) | RRT 与动态避障（徐贤天） | 偏置单/双/三门低预算测试、提速与自适应限速拆解、双障碍横穿、无重规划基线与 `rrt_cost`/`rrt_cached` 缓存消融 |
+| [`feature/neupan`](https://github.com/Aunixt/project_ea/tree/feature/neupan) | 点云导航（肖健） | U 形无全局引导（`direct`）对照、EXACT-MPPI 解析圆与配对采样优化、CPU/GPU 延迟及 1 m/s 同速对比 |

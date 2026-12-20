@@ -1,0 +1,1459 @@
+﻿0001 core random 42000 apf 42000 OK 0.74
+0002 core random 42000 dwa 42000 OK 3.0
+0003 core random 42001 dwa 42001 timeout_stalled 10.16
+0004 core random 42001 apf 42001 timeout 2.42
+0005 core random 42002 apf 42002 timeout 2.47
+0006 core random 42002 dwa 42002 timeout_stalled 11.77
+0007 core random 42003 dwa 42003 timeout_stalled 11.01
+0008 core random 42003 apf 42003 timeout 4.18
+0009 core random 42004 apf 42004 timeout 5.16
+0010 core random 42004 dwa 42004 OK 3.43
+0011 core random 42005 dwa 42005 timeout_stalled 10.23
+0012 core random 42005 apf 42005 OK 1.11
+0013 core random 42006 apf 42006 OK 1.1
+0014 core random 42006 dwa 42006 OK 2.19
+0015 core random 42007 dwa 42007 OK 2.19
+0016 core random 42007 apf 42007 OK 0.8
+0017 core random 42008 apf 42008 collision 0.87
+0018 core random 42008 dwa 42008 timeout_stalled 11.06
+0019 core random 42009 dwa 42009 OK 2.18
+0020 core random 42009 apf 42009 OK 0.78
+0021 core u_shape 42000 apf 42000 timeout_stalled 1.09
+0022 core u_shape 42000 dwa 42000 timeout_stalled 4.61
+0023 core u_shape 42001 dwa 42001 timeout_stalled 3.96
+0024 core u_shape 42001 apf 42001 timeout_stalled 1.11
+0025 core u_shape 42002 apf 42002 timeout_stalled 1.2
+0026 core u_shape 42002 dwa 42002 timeout_stalled 4.03
+0027 core u_shape 42003 dwa 42003 timeout_stalled 3.97
+0028 core u_shape 42003 apf 42003 timeout_stalled 1.11
+0029 core u_shape 42004 apf 42004 timeout_stalled 1.19
+0030 core u_shape 42004 dwa 42004 timeout_stalled 4.59
+0031 core u_shape 42005 dwa 42005 timeout_stalled 4.03
+0032 core u_shape 42005 apf 42005 timeout_stalled 1.21
+0033 core u_shape 42006 apf 42006 timeout_stalled 1.75
+0034 core u_shape 42006 dwa 42006 timeout_stalled 5.95
+0035 core u_shape 42007 dwa 42007 timeout_stalled 5.05
+0036 core u_shape 42007 apf 42007 timeout_stalled 1.19
+0037 core u_shape 42008 apf 42008 timeout_stalled 1.2
+0038 core u_shape 42008 dwa 42008 timeout_stalled 5.62
+0039 core u_shape 42009 dwa 42009 timeout_stalled 4.82
+0040 core u_shape 42009 apf 42009 timeout_stalled 1.51
+0041 core narrow 42000 apf 42000 OK 0.25
+0042 core narrow 42000 dwa 42000 OK 0.69
+0043 core narrow 42001 dwa 42001 OK 0.7
+0044 core narrow 42001 apf 42001 OK 0.24
+0045 core narrow 42002 apf 42002 OK 0.2
+0046 core narrow 42002 dwa 42002 OK 0.64
+0047 core narrow 42003 dwa 42003 OK 0.6
+0048 core narrow 42003 apf 42003 OK 0.41
+0049 core narrow 42004 apf 42004 OK 0.22
+0050 core narrow 42004 dwa 42004 OK 0.87
+0051 core narrow 42005 dwa 42005 OK 0.67
+0052 core narrow 42005 apf 42005 OK 0.26
+0053 core narrow 42006 apf 42006 OK 0.22
+0054 core narrow 42006 dwa 42006 OK 0.64
+0055 core narrow 42007 dwa 42007 OK 0.71
+0056 core narrow 42007 apf 42007 OK 0.68
+0057 core narrow 42008 apf 42008 timeout_stalled 1.13
+0058 core narrow 42008 dwa 42008 OK 0.72
+0059 core narrow 42009 dwa 42009 OK 0.55
+0060 core narrow 42009 apf 42009 OK 0.25
+0061 weight narrow 42000 dwa 42000 OK 0.58
+0062 weight narrow 42000 dwa 42000 OK 0.6
+0063 weight narrow 42001 dwa 42001 OK 0.61
+0064 weight narrow 42001 dwa 42001 OK 0.63
+0065 weight narrow 42002 dwa 42002 OK 0.59
+0066 weight narrow 42002 dwa 42002 OK 0.52
+0067 weight narrow 42003 dwa 42003 OK 0.55
+0068 weight narrow 42003 dwa 42003 OK 0.87
+0069 weight narrow 42004 dwa 42004 OK 0.77
+0070 weight narrow 42004 dwa 42004 OK 0.55
+0071 weight narrow 42005 dwa 42005 OK 0.59
+0072 weight narrow 42005 dwa 42005 OK 0.56
+0073 weight narrow 42006 dwa 42006 OK 0.56
+0074 weight narrow 42006 dwa 42006 OK 0.63
+0075 weight narrow 42007 dwa 42007 OK 0.52
+0076 weight narrow 42007 dwa 42007 OK 0.59
+0077 weight narrow 42008 dwa 42008 OK 0.51
+0078 weight narrow 42008 dwa 42008 OK 0.69
+0079 weight narrow 42009 dwa 42009 OK 0.48
+0080 weight narrow 42009 dwa 42009 OK 0.57
+0081 upgrade random 42000 apf_escape 42000 OK 0.66
+0082 upgrade random 42000 apf_virtual 42000 OK 0.89
+0083 upgrade random 42000 astar_dwa 42000 OK 4.21
+0084 upgrade random 42001 apf_virtual 42001 OK 1.63
+0085 upgrade random 42001 astar_dwa 42001 OK 4.88
+0086 upgrade random 42001 apf_escape 42001 OK 1.8
+0087 upgrade random 42002 astar_dwa 42002 OK 4.32
+0088 upgrade random 42002 apf_escape 42002 OK 1.49
+0089 upgrade random 42002 apf_virtual 42002 OK 1.54
+0090 upgrade random 42003 apf_escape 42003 OK 2.47
+0091 upgrade random 42003 apf_virtual 42003 OK 1.96
+0092 upgrade random 42003 astar_dwa 42003 OK 11.87
+0093 upgrade random 42004 apf_virtual 42004 OK 7.97
+0094 upgrade random 42004 astar_dwa 42004 OK 4.62
+0095 upgrade random 42004 apf_escape 42004 timeout 2.95
+0096 upgrade random 42005 astar_dwa 42005 OK 2.82
+0097 upgrade random 42005 apf_escape 42005 OK 0.34
+0098 upgrade random 42005 apf_virtual 42005 OK 0.32
+0099 upgrade random 42006 apf_escape 42006 OK 0.23
+0100 upgrade random 42006 apf_virtual 42006 OK 0.44
+0101 upgrade random 42006 astar_dwa 42006 OK 9.49
+0102 upgrade random 42007 apf_virtual 42007 OK 1.29
+0103 upgrade random 42007 astar_dwa 42007 OK 4.16
+0104 upgrade random 42007 apf_escape 42007 OK 0.73
+0105 upgrade random 42008 astar_dwa 42008 OK 4.63
+0106 upgrade random 42008 apf_escape 42008 collision 0.26
+0107 upgrade random 42008 apf_virtual 42008 collision 0.26
+0108 upgrade random 42009 apf_escape 42009 OK 0.87
+0109 upgrade random 42009 apf_virtual 42009 OK 0.79
+0110 upgrade random 42009 astar_dwa 42009 OK 3.95
+0111 upgrade u_shape 42000 apf_escape 42000 OK 0.82
+0112 upgrade u_shape 42000 apf_virtual 42000 OK 0.51
+0113 upgrade u_shape 42000 astar_dwa 42000 OK 1.6
+0114 upgrade u_shape 42001 apf_virtual 42001 OK 0.56
+0115 upgrade u_shape 42001 astar_dwa 42001 OK 1.34
+0116 upgrade u_shape 42001 apf_escape 42001 OK 0.71
+0117 upgrade u_shape 42002 astar_dwa 42002 OK 1.33
+0118 upgrade u_shape 42002 apf_escape 42002 OK 0.77
+0119 upgrade u_shape 42002 apf_virtual 42002 OK 0.43
+0120 upgrade u_shape 42003 apf_escape 42003 OK 0.64
+0121 upgrade u_shape 42003 apf_virtual 42003 OK 0.45
+0122 upgrade u_shape 42003 astar_dwa 42003 OK 1.15
+0123 upgrade u_shape 42004 apf_virtual 42004 OK 0.5
+0124 upgrade u_shape 42004 astar_dwa 42004 OK 1.45
+0125 upgrade u_shape 42004 apf_escape 42004 OK 0.84
+0126 upgrade u_shape 42005 astar_dwa 42005 OK 1.51
+0127 upgrade u_shape 42005 apf_escape 42005 OK 0.82
+0128 upgrade u_shape 42005 apf_virtual 42005 OK 0.48
+0129 upgrade u_shape 42006 apf_escape 42006 OK 0.71
+0130 upgrade u_shape 42006 apf_virtual 42006 OK 0.47
+0131 upgrade u_shape 42006 astar_dwa 42006 OK 1.39
+0132 upgrade u_shape 42007 apf_virtual 42007 OK 0.49
+0133 upgrade u_shape 42007 astar_dwa 42007 OK 1.42
+0134 upgrade u_shape 42007 apf_escape 42007 OK 1.69
+0135 upgrade u_shape 42008 astar_dwa 42008 OK 1.56
+0136 upgrade u_shape 42008 apf_escape 42008 OK 0.74
+0137 upgrade u_shape 42008 apf_virtual 42008 OK 0.59
+0138 upgrade u_shape 42009 apf_escape 42009 OK 1.04
+0139 upgrade u_shape 42009 apf_virtual 42009 OK 0.45
+0140 upgrade u_shape 42009 astar_dwa 42009 OK 1.3
+0141 upgrade narrow 42000 apf_escape 42000 OK 0.23
+0142 upgrade narrow 42000 apf_virtual 42000 OK 0.24
+0143 upgrade narrow 42000 astar_dwa 42000 OK 0.95
+0144 upgrade narrow 42001 apf_virtual 42001 OK 0.26
+0145 upgrade narrow 42001 astar_dwa 42001 OK 0.93
+0146 upgrade narrow 42001 apf_escape 42001 OK 0.24
+0147 upgrade narrow 42002 astar_dwa 42002 OK 0.84
+0148 upgrade narrow 42002 apf_escape 42002 OK 0.17
+0149 upgrade narrow 42002 apf_virtual 42002 OK 0.16
+0150 upgrade narrow 42003 apf_escape 42003 OK 0.27
+0151 upgrade narrow 42003 apf_virtual 42003 OK 0.25
+0152 upgrade narrow 42003 astar_dwa 42003 OK 0.95
+0153 upgrade narrow 42004 apf_virtual 42004 OK 0.22
+0154 upgrade narrow 42004 astar_dwa 42004 OK 0.84
+0155 upgrade narrow 42004 apf_escape 42004 OK 0.15
+0156 upgrade narrow 42005 astar_dwa 42005 OK 0.87
+0157 upgrade narrow 42005 apf_escape 42005 OK 0.18
+0158 upgrade narrow 42005 apf_virtual 42005 OK 0.18
+0159 upgrade narrow 42006 apf_escape 42006 OK 0.22
+0160 upgrade narrow 42006 apf_virtual 42006 OK 0.23
+0161 upgrade narrow 42006 astar_dwa 42006 OK 0.87
+0162 upgrade narrow 42007 apf_virtual 42007 OK 0.2
+0163 upgrade narrow 42007 astar_dwa 42007 OK 1.13
+0164 upgrade narrow 42007 apf_escape 42007 OK 0.24
+0165 upgrade narrow 42008 astar_dwa 42008 OK 0.88
+0166 upgrade narrow 42008 apf_escape 42008 OK 0.27
+0167 upgrade narrow 42008 apf_virtual 42008 timeout 1.05
+0168 upgrade narrow 42009 apf_escape 42009 OK 0.28
+0169 upgrade narrow 42009 apf_virtual 42009 OK 0.27
+0170 upgrade narrow 42009 astar_dwa 42009 OK 1.01
+0171 extended random 42000 rrt_connect 17 OK 0.72
+python.exe : Traceback (most recent call last):
+所在位置 行:8 字符: 76
++ ... ngth; if(Test-Path course_run.py){& $py -u course_run.py 2>&1 | Out-F ...
++                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "D:\project_ea\course_run.py", line 112, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "D:\project_ea\course_run.py", line 95, in main
+    row=run(scene,m,load_method(m).Parameters(**kw),folder,algorithm_seed=seed,movers=movers(k,n%5),shared_route=ref)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\project_ea\navlab\evaluation\runner.py", line 68, in run
+    planner, path = plugin.build(scene, parameters, seed, shared_path=shared_route.path)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\project_ea\navlab\methods\neupan\planner.py", line 67, in build
+    model.set_initial_path([np.r_[pose, 1.0].reshape(4, 1) for pose in poses])
+  File "D:\conda_envs\ml\navlab_backends\NeuPAN\neupan\neupan.py", line 303, in set_initial_path
+    self.ipath.set_initial_path(path)
+  File "D:\conda_envs\ml\navlab_backends\NeuPAN\neupan\blocks\initial_path.py", line 138, in set_initial_path
+    self.interval = self.cal_average_interval(path)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\conda_envs\ml\navlab_backends\NeuPAN\neupan\blocks\initial_path.py", line 162, in cal_average_interval
+    dist_sum += math.hypot(x2 - x1, y2 - y1)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: only 0-dimensional arrays can be converted to Python scalars
+down sample the obs points from 181 to 180
+0172 extended random 42000 neupan 17 decision_budget 59.21
+python.exe : [[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory s
+amples, setting it to the maximum number of samples (15).[0m
+所在位置 行:134 字符: 1
++ & $py -u course_run.py 2>&1 | Out-File -Encoding utf8 tmp/course/prog ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([[35mMPPI[0m]...mples (15).[0m:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0173 extended random 42000 exact_mppi 17 OK 4.15
+0174 extended random 42000 rrt_guided 17 OK 0.69
+0175 extended random 42000 rrt_online 17 OK 3.72
+0176 extended random 42000 rrt_cached 17 OK 3.63
+down sample the obs points from 181 to 180
+0177 extended random 42000 neupan 31 OK 74.84
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0178 extended random 42000 exact_mppi 31 OK 3.75
+0179 extended random 42000 rrt_guided 31 OK 0.61
+0180 extended random 42000 rrt_online 31 OK 3.58
+0181 extended random 42000 rrt_cached 31 OK 3.68
+0182 extended random 42000 rrt_connect 31 OK 0.58
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0183 extended random 42000 exact_mppi 73 OK 3.37
+0184 extended random 42000 rrt_guided 73 OK 0.56
+0185 extended random 42000 rrt_online 73 OK 2.34
+0186 extended random 42000 rrt_cached 73 OK 1.01
+0187 extended random 42000 rrt_connect 73 OK 0.15
+down sample the obs points from 181 to 180
+0188 extended random 42000 neupan 73 OK 17.23
+down sample the obs points from 181 to 180
+0189 extended random 42001 neupan 17 OK 16.15
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0190 extended random 42001 exact_mppi 17 OK 1.26
+0191 extended random 42001 rrt_guided 17 OK 0.16
+0192 extended random 42001 rrt_online 17 OK 0.93
+0193 extended random 42001 rrt_cached 17 OK 0.94
+0194 extended random 42001 rrt_connect 17 OK 0.14
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0195 extended random 42001 exact_mppi 31 OK 1.45
+0196 extended random 42001 rrt_guided 31 OK 0.17
+0197 extended random 42001 rrt_online 31 OK 1.01
+0198 extended random 42001 rrt_cached 31 OK 1.01
+0199 extended random 42001 rrt_connect 31 OK 0.15
+down sample the obs points from 181 to 180
+0200 extended random 42001 neupan 31 OK 16.71
+0201 extended random 42001 rrt_guided 73 OK 0.16
+0202 extended random 42001 rrt_online 73 OK 0.96
+0203 extended random 42001 rrt_cached 73 OK 0.96
+0204 extended random 42001 rrt_connect 73 OK 0.15
+down sample the obs points from 181 to 180
+0205 extended random 42001 neupan 73 OK 17.71
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0206 extended random 42001 exact_mppi 73 OK 1.75
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0207 extended random 42002 exact_mppi 17 OK 1.61
+0208 extended random 42002 rrt_guided 17 OK 0.22
+0209 extended random 42002 rrt_online 17 OK 1.11
+0210 extended random 42002 rrt_cached 17 OK 0.99
+0211 extended random 42002 rrt_connect 17 OK 0.15
+down sample the obs points from 183 to 180
+0212 extended random 42002 neupan 17 OK 60.46
+0213 extended random 42002 rrt_guided 31 OK 0.64
+0214 extended random 42002 rrt_online 31 OK 3.84
+0215 extended random 42002 rrt_cached 31 OK 3.78
+0216 extended random 42002 rrt_connect 31 OK 0.6
+down sample the obs points from 182 to 180
+0217 extended random 42002 neupan 31 OK 87.63
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0218 extended random 42002 exact_mppi 31 OK 1.61
+0219 extended random 42002 rrt_online 73 OK 0.84
+0220 extended random 42002 rrt_cached 73 OK 0.88
+0221 extended random 42002 rrt_connect 73 OK 0.13
+down sample the obs points from 182 to 180
+0222 extended random 42002 neupan 73 OK 15.7
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0223 extended random 42002 exact_mppi 73 OK 1.34
+0224 extended random 42002 rrt_guided 73 OK 0.16
+0225 extended random 42003 rrt_guided 17 OK 0.17
+0226 extended random 42003 rrt_online 17 OK 1.07
+0227 extended random 42003 rrt_cached 17 OK 1.13
+0228 extended random 42003 rrt_connect 17 OK 0.16
+down sample the obs points from 190 to 180
+0229 extended random 42003 neupan 17 OK 32.69
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0230 extended random 42003 exact_mppi 17 OK 4.18
+0231 extended random 42003 rrt_online 31 OK 4.07
+0232 extended random 42003 rrt_cached 31 OK 4.0
+0233 extended random 42003 rrt_connect 31 OK 0.66
+down sample the obs points from 190 to 180
+0234 extended random 42003 neupan 31 OK 80.97
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0235 extended random 42003 exact_mppi 31 OK 3.81
+0236 extended random 42003 rrt_guided 31 OK 0.66
+0237 extended random 42003 rrt_cached 73 OK 4.45
+0238 extended random 42003 rrt_connect 73 OK 0.73
+down sample the obs points from 190 to 180
+0239 extended random 42003 neupan 73 OK 91.64
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0240 extended random 42003 exact_mppi 73 OK 4.0
+0241 extended random 42003 rrt_guided 73 OK 0.74
+0242 extended random 42003 rrt_online 73 OK 4.18
+0243 extended random 42004 rrt_online 17 OK 3.79
+0244 extended random 42004 rrt_cached 17 OK 3.88
+0245 extended random 42004 rrt_connect 17 OK 0.6
+0246 extended random 42004 neupan 17 OK 82.48
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0247 extended random 42004 exact_mppi 17 OK 3.62
+0248 extended random 42004 rrt_guided 17 OK 0.68
+0249 extended random 42004 rrt_cached 31 OK 4.61
+0250 extended random 42004 rrt_connect 31 OK 0.71
+down sample the obs points from 182 to 180
+0251 extended random 42004 neupan 31 OK 86.39
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0252 extended random 42004 exact_mppi 31 OK 3.91
+0253 extended random 42004 rrt_guided 31 OK 0.7
+0254 extended random 42004 rrt_online 31 OK 4.42
+0255 extended random 42004 rrt_connect 73 OK 0.59
+0256 extended random 42004 neupan 73 OK 108.95
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0257 extended random 42004 exact_mppi 73 OK 3.56
+0258 extended random 42004 rrt_guided 73 OK 0.59
+0259 extended random 42004 rrt_online 73 OK 3.65
+0260 extended random 42004 rrt_cached 73 OK 3.78
+0261 extended random 42005 rrt_cached 17 OK 4.3
+0262 extended random 42005 rrt_connect 17 OK 0.67
+down sample the obs points from 191 to 180
+0263 extended random 42005 neupan 17 OK 87.02
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0264 extended random 42005 exact_mppi 17 OK 3.74
+0265 extended random 42005 rrt_guided 17 OK 0.7
+0266 extended random 42005 rrt_online 17 OK 4.15
+0267 extended random 42005 rrt_connect 31 OK 0.62
+down sample the obs points from 191 to 180
+0268 extended random 42005 neupan 31 OK 83.05
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0269 extended random 42005 exact_mppi 31 OK 3.54
+0270 extended random 42005 rrt_guided 31 OK 0.69
+0271 extended random 42005 rrt_online 31 OK 4.16
+0272 extended random 42005 rrt_cached 31 OK 4.08
+down sample the obs points from 191 to 180
+0273 extended random 42005 neupan 73 OK 99.11
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0274 extended random 42005 exact_mppi 73 OK 4.12
+0275 extended random 42005 rrt_guided 73 OK 0.79
+0276 extended random 42005 rrt_online 73 OK 4.35
+0277 extended random 42005 rrt_cached 73 OK 4.37
+0278 extended random 42005 rrt_connect 73 OK 0.72
+0279 extended random 42006 rrt_connect 17 OK 0.61
+down sample the obs points from 181 to 180
+0280 extended random 42006 neupan 17 OK 80.66
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0281 extended random 42006 exact_mppi 17 OK 3.72
+0282 extended random 42006 rrt_guided 17 OK 0.68
+0283 extended random 42006 rrt_online 17 OK 4.01
+0284 extended random 42006 rrt_cached 17 OK 4.03
+down sample the obs points from 181 to 180
+0285 extended random 42006 neupan 31 OK 83.57
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0286 extended random 42006 exact_mppi 31 OK 3.81
+0287 extended random 42006 rrt_guided 31 OK 0.68
+0288 extended random 42006 rrt_online 31 OK 3.97
+0289 extended random 42006 rrt_cached 31 OK 3.93
+0290 extended random 42006 rrt_connect 31 OK 0.67
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0291 extended random 42006 exact_mppi 73 OK 3.86
+0292 extended random 42006 rrt_guided 73 OK 0.68
+0293 extended random 42006 rrt_online 73 OK 3.94
+0294 extended random 42006 rrt_cached 73 OK 4.13
+0295 extended random 42006 rrt_connect 73 OK 0.62
+down sample the obs points from 181 to 180
+0296 extended random 42006 neupan 73 OK 83.49
+down sample the obs points from 184 to 180
+0297 extended random 42007 neupan 17 OK 83.04
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0298 extended random 42007 exact_mppi 17 OK 3.61
+0299 extended random 42007 rrt_guided 17 OK 0.65
+0300 extended random 42007 rrt_online 17 OK 3.74
+0301 extended random 42007 rrt_cached 17 OK 3.77
+0302 extended random 42007 rrt_connect 17 OK 0.63
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0303 extended random 42007 exact_mppi 31 OK 3.68
+0304 extended random 42007 rrt_guided 31 OK 0.62
+0305 extended random 42007 rrt_online 31 OK 3.85
+0306 extended random 42007 rrt_cached 31 OK 3.88
+0307 extended random 42007 rrt_connect 31 OK 0.6
+down sample the obs points from 184 to 180
+0308 extended random 42007 neupan 31 OK 61.24
+0309 extended random 42007 rrt_guided 73 OK 0.19
+0310 extended random 42007 rrt_online 73 OK 0.93
+0311 extended random 42007 rrt_cached 73 OK 0.95
+0312 extended random 42007 rrt_connect 73 OK 0.13
+down sample the obs points from 184 to 180
+0313 extended random 42007 neupan 73 OK 14.39
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0314 extended random 42007 exact_mppi 73 OK 1.53
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0315 extended random 42008 exact_mppi 17 OK 1.98
+0316 extended random 42008 rrt_guided 17 OK 0.72
+0317 extended random 42008 rrt_online 17 OK 4.26
+0318 extended random 42008 rrt_cached 17 OK 4.22
+0319 extended random 42008 rrt_connect 17 OK 0.66
+down sample the obs points from 185 to 180
+0320 extended random 42008 neupan 17 OK 93.58
+0321 extended random 42008 rrt_guided 31 OK 0.83
+0322 extended random 42008 rrt_online 31 OK 4.59
+0323 extended random 42008 rrt_cached 31 OK 4.39
+0324 extended random 42008 rrt_connect 31 OK 0.63
+down sample the obs points from 185 to 180
+0325 extended random 42008 neupan 31 OK 96.56
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0326 extended random 42008 exact_mppi 31 OK 4.07
+0327 extended random 42008 rrt_online 73 OK 4.23
+0328 extended random 42008 rrt_cached 73 OK 4.17
+0329 extended random 42008 rrt_connect 73 OK 0.65
+down sample the obs points from 185 to 180
+0330 extended random 42008 neupan 73 OK 84.61
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0331 extended random 42008 exact_mppi 73 OK 1.95
+0332 extended random 42008 rrt_guided 73 OK 0.17
+0333 extended random 42009 rrt_guided 17 OK 0.15
+0334 extended random 42009 rrt_online 17 OK 0.97
+0335 extended random 42009 rrt_cached 17 OK 1.08
+0336 extended random 42009 rrt_connect 17 OK 0.14
+down sample the obs points from 181 to 180
+0337 extended random 42009 neupan 17 OK 15.87
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0338 extended random 42009 exact_mppi 17 OK 1.66
+0339 extended random 42009 rrt_online 31 OK 0.92
+0340 extended random 42009 rrt_cached 31 OK 0.98
+0341 extended random 42009 rrt_connect 31 OK 0.15
+down sample the obs points from 181 to 180
+0342 extended random 42009 neupan 31 OK 17.57
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0343 extended random 42009 exact_mppi 31 OK 2.31
+0344 extended random 42009 rrt_guided 31 OK 0.19
+0345 extended random 42009 rrt_cached 73 OK 1.08
+0346 extended random 42009 rrt_connect 73 OK 0.26
+down sample the obs points from 181 to 180
+0347 extended random 42009 neupan 73 OK 37.64
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0348 extended random 42009 exact_mppi 73 OK 3.88
+0349 extended random 42009 rrt_guided 73 OK 0.85
+0350 extended random 42009 rrt_online 73 OK 4.62
+0351 extended u_shape 42000 rrt_connect 17 OK 0.29
+down sample the obs points from 188 to 180
+0352 extended u_shape 42000 neupan 17 OK 68.53
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0353 extended u_shape 42000 exact_mppi 17 OK 3.12
+0354 extended u_shape 42000 rrt_guided 17 OK 0.26
+0355 extended u_shape 42000 rrt_online 17 OK 1.43
+0356 extended u_shape 42000 rrt_cached 17 OK 1.37
+down sample the obs points from 188 to 180
+0357 extended u_shape 42000 neupan 31 OK 69.57
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0358 extended u_shape 42000 exact_mppi 31 OK 3.03
+0359 extended u_shape 42000 rrt_guided 31 OK 0.28
+0360 extended u_shape 42000 rrt_online 31 OK 1.8
+0361 extended u_shape 42000 rrt_cached 31 OK 1.39
+0362 extended u_shape 42000 rrt_connect 31 OK 0.26
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0363 extended u_shape 42000 exact_mppi 73 OK 3.21
+0364 extended u_shape 42000 rrt_guided 73 OK 0.3
+0365 extended u_shape 42000 rrt_online 73 OK 1.49
+0366 extended u_shape 42000 rrt_cached 73 OK 1.37
+0367 extended u_shape 42000 rrt_connect 73 OK 0.28
+down sample the obs points from 188 to 180
+0368 extended u_shape 42000 neupan 73 OK 72.27
+down sample the obs points from 192 to 180
+0369 extended u_shape 42001 neupan 17 OK 68.35
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0370 extended u_shape 42001 exact_mppi 17 OK 2.86
+0371 extended u_shape 42001 rrt_guided 17 OK 0.28
+0372 extended u_shape 42001 rrt_online 17 OK 1.42
+0373 extended u_shape 42001 rrt_cached 17 OK 1.39
+0374 extended u_shape 42001 rrt_connect 17 OK 0.25
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0375 extended u_shape 42001 exact_mppi 31 OK 2.9
+0376 extended u_shape 42001 rrt_guided 31 OK 0.28
+0377 extended u_shape 42001 rrt_online 31 OK 1.4
+0378 extended u_shape 42001 rrt_cached 31 OK 1.38
+0379 extended u_shape 42001 rrt_connect 31 OK 0.27
+down sample the obs points from 192 to 180
+0380 extended u_shape 42001 neupan 31 OK 64.21
+0381 extended u_shape 42001 rrt_guided 73 OK 0.25
+0382 extended u_shape 42001 rrt_online 73 OK 1.37
+0383 extended u_shape 42001 rrt_cached 73 OK 1.35
+0384 extended u_shape 42001 rrt_connect 73 OK 0.3
+down sample the obs points from 192 to 180
+0385 extended u_shape 42001 neupan 73 OK 45.44
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0386 extended u_shape 42001 exact_mppi 73 OK 1.42
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0387 extended u_shape 42002 exact_mppi 17 OK 1.52
+0388 extended u_shape 42002 rrt_guided 17 OK 0.06
+0389 extended u_shape 42002 rrt_online 17 OK 0.35
+0390 extended u_shape 42002 rrt_cached 17 OK 0.32
+0391 extended u_shape 42002 rrt_connect 17 OK 0.06
+down sample the obs points from 188 to 180
+0392 extended u_shape 42002 neupan 17 OK 13.69
+0393 extended u_shape 42002 rrt_guided 31 OK 0.05
+0394 extended u_shape 42002 rrt_online 31 OK 0.32
+0395 extended u_shape 42002 rrt_cached 31 OK 0.28
+0396 extended u_shape 42002 rrt_connect 31 OK 0.05
+down sample the obs points from 188 to 180
+0397 extended u_shape 42002 neupan 31 OK 13.93
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0398 extended u_shape 42002 exact_mppi 31 OK 1.5
+0399 extended u_shape 42002 rrt_online 73 OK 0.34
+0400 extended u_shape 42002 rrt_cached 73 OK 0.31
+0401 extended u_shape 42002 rrt_connect 73 OK 0.06
+down sample the obs points from 188 to 180
+0402 extended u_shape 42002 neupan 73 OK 13.35
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0403 extended u_shape 42002 exact_mppi 73 OK 1.33
+0404 extended u_shape 42002 rrt_guided 73 OK 0.12
+0405 extended u_shape 42003 rrt_guided 17 OK 0.06
+0406 extended u_shape 42003 rrt_online 17 OK 0.28
+0407 extended u_shape 42003 rrt_cached 17 OK 0.33
+0408 extended u_shape 42003 rrt_connect 17 OK 0.06
+0409 extended u_shape 42003 neupan 17 OK 36.13
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0410 extended u_shape 42003 exact_mppi 17 OK 2.53
+0411 extended u_shape 42003 rrt_online 31 OK 1.19
+0412 extended u_shape 42003 rrt_cached 31 OK 1.2
+0413 extended u_shape 42003 rrt_connect 31 OK 0.24
+0414 extended u_shape 42003 neupan 31 OK 58.47
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0415 extended u_shape 42003 exact_mppi 31 OK 2.68
+0416 extended u_shape 42003 rrt_guided 31 OK 0.23
+0417 extended u_shape 42003 rrt_cached 73 OK 1.21
+0418 extended u_shape 42003 rrt_connect 73 OK 0.24
+0419 extended u_shape 42003 neupan 73 OK 55.47
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0420 extended u_shape 42003 exact_mppi 73 OK 2.82
+0421 extended u_shape 42003 rrt_guided 73 OK 0.23
+0422 extended u_shape 42003 rrt_online 73 OK 1.16
+0423 extended u_shape 42004 rrt_online 17 OK 1.34
+0424 extended u_shape 42004 rrt_cached 17 OK 1.33
+0425 extended u_shape 42004 rrt_connect 17 OK 0.27
+down sample the obs points from 191 to 180
+0426 extended u_shape 42004 neupan 17 OK 69.36
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0427 extended u_shape 42004 exact_mppi 17 OK 2.88
+0428 extended u_shape 42004 rrt_guided 17 OK 0.12
+0429 extended u_shape 42004 rrt_cached 31 OK 0.91
+0430 extended u_shape 42004 rrt_connect 31 OK 0.24
+down sample the obs points from 191 to 180
+0431 extended u_shape 42004 neupan 31 OK 55.09
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0432 extended u_shape 42004 exact_mppi 31 OK 2.98
+0433 extended u_shape 42004 rrt_guided 31 OK 0.26
+0434 extended u_shape 42004 rrt_online 31 OK 1.35
+0435 extended u_shape 42004 rrt_connect 73 OK 0.26
+down sample the obs points from 191 to 180
+0436 extended u_shape 42004 neupan 73 OK 64.27
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0437 extended u_shape 42004 exact_mppi 73 OK 2.54
+0438 extended u_shape 42004 rrt_guided 73 OK 0.29
+0439 extended u_shape 42004 rrt_online 73 OK 1.32
+0440 extended u_shape 42004 rrt_cached 73 OK 1.26
+0441 extended u_shape 42005 rrt_cached 17 OK 1.26
+0442 extended u_shape 42005 rrt_connect 17 OK 0.24
+down sample the obs points from 187 to 180
+0443 extended u_shape 42005 neupan 17 OK 61.17
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0444 extended u_shape 42005 exact_mppi 17 OK 3.17
+0445 extended u_shape 42005 rrt_guided 17 OK 0.23
+0446 extended u_shape 42005 rrt_online 17 OK 1.25
+0447 extended u_shape 42005 rrt_connect 31 OK 0.25
+down sample the obs points from 187 to 180
+0448 extended u_shape 42005 neupan 31 OK 60.25
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0449 extended u_shape 42005 exact_mppi 31 OK 2.71
+0450 extended u_shape 42005 rrt_guided 31 OK 0.26
+0451 extended u_shape 42005 rrt_online 31 OK 1.2
+0452 extended u_shape 42005 rrt_cached 31 OK 1.3
+down sample the obs points from 187 to 180
+0453 extended u_shape 42005 neupan 73 OK 65.44
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0454 extended u_shape 42005 exact_mppi 73 OK 3.08
+0455 extended u_shape 42005 rrt_guided 73 OK 0.27
+0456 extended u_shape 42005 rrt_online 73 OK 1.29
+0457 extended u_shape 42005 rrt_cached 73 OK 1.32
+0458 extended u_shape 42005 rrt_connect 73 OK 0.24
+0459 extended u_shape 42006 rrt_connect 17 OK 0.27
+down sample the obs points from 189 to 180
+0460 extended u_shape 42006 neupan 17 OK 57.66
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0461 extended u_shape 42006 exact_mppi 17 OK 3.05
+0462 extended u_shape 42006 rrt_guided 17 OK 0.3
+0463 extended u_shape 42006 rrt_online 17 OK 1.44
+0464 extended u_shape 42006 rrt_cached 17 OK 1.4
+down sample the obs points from 189 to 180
+0465 extended u_shape 42006 neupan 31 OK 46.37
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0466 extended u_shape 42006 exact_mppi 31 OK 3.11
+0467 extended u_shape 42006 rrt_guided 31 OK 0.33
+0468 extended u_shape 42006 rrt_online 31 OK 1.11
+0469 extended u_shape 42006 rrt_cached 31 OK 1.28
+0470 extended u_shape 42006 rrt_connect 31 OK 0.24
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0471 extended u_shape 42006 exact_mppi 73 OK 3.1
+0472 extended u_shape 42006 rrt_guided 73 OK 0.27
+0473 extended u_shape 42006 rrt_online 73 OK 1.11
+0474 extended u_shape 42006 rrt_cached 73 OK 1.39
+0475 extended u_shape 42006 rrt_connect 73 OK 0.34
+down sample the obs points from 189 to 180
+0476 extended u_shape 42006 neupan 73 OK 45.61
+down sample the obs points from 192 to 180
+0477 extended u_shape 42007 neupan 17 OK 46.11
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0478 extended u_shape 42007 exact_mppi 17 OK 2.98
+0479 extended u_shape 42007 rrt_guided 17 OK 0.26
+0480 extended u_shape 42007 rrt_online 17 OK 1.29
+0481 extended u_shape 42007 rrt_cached 17 OK 1.4
+0482 extended u_shape 42007 rrt_connect 17 OK 0.23
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0483 extended u_shape 42007 exact_mppi 31 OK 3.22
+0484 extended u_shape 42007 rrt_guided 31 OK 0.25
+0485 extended u_shape 42007 rrt_online 31 OK 1.17
+0486 extended u_shape 42007 rrt_cached 31 OK 1.45
+0487 extended u_shape 42007 rrt_connect 31 OK 0.27
+down sample the obs points from 192 to 180
+0488 extended u_shape 42007 neupan 31 OK 45.23
+0489 extended u_shape 42007 rrt_guided 73 OK 0.31
+0490 extended u_shape 42007 rrt_online 73 OK 1.21
+0491 extended u_shape 42007 rrt_cached 73 OK 1.4
+0492 extended u_shape 42007 rrt_connect 73 OK 0.27
+down sample the obs points from 192 to 180
+0493 extended u_shape 42007 neupan 73 OK 54.51
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0494 extended u_shape 42007 exact_mppi 73 OK 3.97
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0495 extended u_shape 42008 exact_mppi 17 OK 3.1
+0496 extended u_shape 42008 rrt_guided 17 OK 0.28
+0497 extended u_shape 42008 rrt_online 17 OK 1.29
+0498 extended u_shape 42008 rrt_cached 17 OK 1.33
+0499 extended u_shape 42008 rrt_connect 17 OK 0.31
+down sample the obs points from 183 to 180
+0500 extended u_shape 42008 neupan 17 OK 44.02
+0501 extended u_shape 42008 rrt_guided 31 OK 0.24
+0502 extended u_shape 42008 rrt_online 31 OK 1.22
+0503 extended u_shape 42008 rrt_cached 31 OK 1.14
+0504 extended u_shape 42008 rrt_connect 31 OK 0.25
+down sample the obs points from 183 to 180
+0505 extended u_shape 42008 neupan 31 OK 47.5
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0506 extended u_shape 42008 exact_mppi 31 OK 7.7
+0507 extended u_shape 42008 rrt_online 73 OK 1.32
+0508 extended u_shape 42008 rrt_cached 73 OK 1.4
+0509 extended u_shape 42008 rrt_connect 73 OK 0.27
+down sample the obs points from 183 to 180
+0510 extended u_shape 42008 neupan 73 OK 45.62
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0511 extended u_shape 42008 exact_mppi 73 OK 2.83
+0512 extended u_shape 42008 rrt_guided 73 OK 0.23
+0513 extended u_shape 42009 rrt_guided 17 OK 0.26
+0514 extended u_shape 42009 rrt_online 17 OK 1.16
+0515 extended u_shape 42009 rrt_cached 17 OK 1.11
+0516 extended u_shape 42009 rrt_connect 17 OK 0.24
+down sample the obs points from 183 to 180
+0517 extended u_shape 42009 neupan 17 OK 43.36
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0518 extended u_shape 42009 exact_mppi 17 OK 3.01
+0519 extended u_shape 42009 rrt_online 31 OK 1.25
+0520 extended u_shape 42009 rrt_cached 31 OK 1.37
+0521 extended u_shape 42009 rrt_connect 31 OK 0.29
+down sample the obs points from 183 to 180
+0522 extended u_shape 42009 neupan 31 OK 41.93
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0523 extended u_shape 42009 exact_mppi 31 OK 2.95
+0524 extended u_shape 42009 rrt_guided 31 OK 0.3
+0525 extended u_shape 42009 rrt_cached 73 OK 1.17
+0526 extended u_shape 42009 rrt_connect 73 OK 0.3
+down sample the obs points from 183 to 180
+0527 extended u_shape 42009 neupan 73 OK 42.24
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0528 extended u_shape 42009 exact_mppi 73 OK 3.75
+0529 extended u_shape 42009 rrt_guided 73 OK 0.25
+0530 extended u_shape 42009 rrt_online 73 OK 1.13
+0531 extended narrow 42000 rrt_connect 17 OK 0.2
+0532 extended narrow 42000 neupan 17 OK 33.92
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0533 extended narrow 42000 exact_mppi 17 OK 2.35
+0534 extended narrow 42000 rrt_guided 17 OK 0.19
+0535 extended narrow 42000 rrt_online 17 OK 1.02
+0536 extended narrow 42000 rrt_cached 17 OK 1.0
+0537 extended narrow 42000 neupan 31 OK 32.61
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0538 extended narrow 42000 exact_mppi 31 OK 2.33
+0539 extended narrow 42000 rrt_guided 31 OK 0.17
+0540 extended narrow 42000 rrt_online 31 OK 0.82
+0541 extended narrow 42000 rrt_cached 31 OK 0.82
+0542 extended narrow 42000 rrt_connect 31 OK 0.17
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0543 extended narrow 42000 exact_mppi 73 OK 2.55
+0544 extended narrow 42000 rrt_guided 73 OK 0.19
+0545 extended narrow 42000 rrt_online 73 OK 0.9
+0546 extended narrow 42000 rrt_cached 73 OK 0.73
+0547 extended narrow 42000 rrt_connect 73 OK 0.39
+0548 extended narrow 42000 neupan 73 OK 33.21
+0549 extended narrow 42001 neupan 17 OK 32.55
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0550 extended narrow 42001 exact_mppi 17 OK 2.4
+0551 extended narrow 42001 rrt_guided 17 OK 0.16
+0552 extended narrow 42001 rrt_online 17 OK 0.77
+0553 extended narrow 42001 rrt_cached 17 OK 0.8
+0554 extended narrow 42001 rrt_connect 17 OK 0.28
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0555 extended narrow 42001 exact_mppi 31 OK 2.34
+0556 extended narrow 42001 rrt_guided 31 OK 0.17
+0557 extended narrow 42001 rrt_online 31 OK 0.86
+0558 extended narrow 42001 rrt_cached 31 OK 0.74
+0559 extended narrow 42001 rrt_connect 31 OK 0.23
+0560 extended narrow 42001 neupan 31 OK 32.6
+0561 extended narrow 42001 rrt_guided 73 OK 0.22
+0562 extended narrow 42001 rrt_online 73 OK 0.91
+0563 extended narrow 42001 rrt_cached 73 OK 0.94
+0564 extended narrow 42001 rrt_connect 73 OK 0.24
+0565 extended narrow 42001 neupan 73 OK 32.82
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0566 extended narrow 42001 exact_mppi 73 OK 2.44
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0567 extended narrow 42002 exact_mppi 17 OK 2.5
+0568 extended narrow 42002 rrt_guided 17 OK 0.19
+0569 extended narrow 42002 rrt_online 17 OK 0.78
+0570 extended narrow 42002 rrt_cached 17 OK 0.71
+0571 extended narrow 42002 rrt_connect 17 OK 0.16
+0572 extended narrow 42002 neupan 17 OK 33.12
+0573 extended narrow 42002 rrt_guided 31 OK 0.21
+0574 extended narrow 42002 rrt_online 31 OK 0.83
+0575 extended narrow 42002 rrt_cached 31 OK 0.71
+0576 extended narrow 42002 rrt_connect 31 OK 0.2
+0577 extended narrow 42002 neupan 31 OK 34.51
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0578 extended narrow 42002 exact_mppi 31 OK 2.25
+0579 extended narrow 42002 rrt_online 73 OK 0.72
+0580 extended narrow 42002 rrt_cached 73 OK 0.92
+0581 extended narrow 42002 rrt_connect 73 OK 0.18
+0582 extended narrow 42002 neupan 73 OK 34.27
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0583 extended narrow 42002 exact_mppi 73 OK 2.2
+0584 extended narrow 42002 rrt_guided 73 OK 0.14
+0585 extended narrow 42003 rrt_guided 17 OK 0.21
+0586 extended narrow 42003 rrt_online 17 OK 0.75
+0587 extended narrow 42003 rrt_cached 17 OK 0.82
+0588 extended narrow 42003 rrt_connect 17 OK 0.18
+0589 extended narrow 42003 neupan 17 OK 34.71
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0590 extended narrow 42003 exact_mppi 17 OK 2.39
+0591 extended narrow 42003 rrt_online 31 OK 0.86
+0592 extended narrow 42003 rrt_cached 31 OK 0.93
+0593 extended narrow 42003 rrt_connect 31 OK 0.22
+0594 extended narrow 42003 neupan 31 OK 32.62
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0595 extended narrow 42003 exact_mppi 31 OK 2.34
+0596 extended narrow 42003 rrt_guided 31 OK 0.18
+0597 extended narrow 42003 rrt_cached 73 OK 0.99
+0598 extended narrow 42003 rrt_connect 73 OK 0.21
+0599 extended narrow 42003 neupan 73 OK 33.56
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0600 extended narrow 42003 exact_mppi 73 OK 2.25
+0601 extended narrow 42003 rrt_guided 73 OK 0.16
+0602 extended narrow 42003 rrt_online 73 OK 0.74
+0603 extended narrow 42004 rrt_online 17 OK 0.74
+0604 extended narrow 42004 rrt_cached 17 OK 0.81
+0605 extended narrow 42004 rrt_connect 17 OK 0.21
+0606 extended narrow 42004 neupan 17 OK 34.33
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0607 extended narrow 42004 exact_mppi 17 OK 2.57
+0608 extended narrow 42004 rrt_guided 17 OK 0.17
+0609 extended narrow 42004 rrt_cached 31 OK 0.79
+0610 extended narrow 42004 rrt_connect 31 OK 0.17
+0611 extended narrow 42004 neupan 31 OK 32.91
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0612 extended narrow 42004 exact_mppi 31 OK 2.36
+0613 extended narrow 42004 rrt_guided 31 OK 0.13
+0614 extended narrow 42004 rrt_online 31 OK 0.68
+0615 extended narrow 42004 rrt_connect 73 OK 0.19
+0616 extended narrow 42004 neupan 73 OK 34.47
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0617 extended narrow 42004 exact_mppi 73 OK 2.23
+0618 extended narrow 42004 rrt_guided 73 OK 0.17
+0619 extended narrow 42004 rrt_online 73 OK 1.09
+0620 extended narrow 42004 rrt_cached 73 OK 0.81
+0621 extended narrow 42005 rrt_cached 17 OK 0.76
+0622 extended narrow 42005 rrt_connect 17 OK 0.17
+0623 extended narrow 42005 neupan 17 OK 31.28
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0624 extended narrow 42005 exact_mppi 17 OK 2.58
+0625 extended narrow 42005 rrt_guided 17 OK 0.18
+0626 extended narrow 42005 rrt_online 17 OK 0.81
+0627 extended narrow 42005 rrt_connect 31 OK 0.17
+0628 extended narrow 42005 neupan 31 decision_budget 2.89
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0629 extended narrow 42005 exact_mppi 31 OK 2.5
+0630 extended narrow 42005 rrt_guided 31 OK 0.18
+0631 extended narrow 42005 rrt_online 31 OK 0.82
+0632 extended narrow 42005 rrt_cached 31 OK 0.88
+0633 extended narrow 42005 neupan 73 OK 33.39
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0634 extended narrow 42005 exact_mppi 73 OK 2.13
+0635 extended narrow 42005 rrt_guided 73 OK 0.16
+0636 extended narrow 42005 rrt_online 73 OK 0.77
+0637 extended narrow 42005 rrt_cached 73 OK 0.95
+0638 extended narrow 42005 rrt_connect 73 OK 0.23
+0639 extended narrow 42006 rrt_connect 17 OK 0.21
+0640 extended narrow 42006 neupan 17 OK 29.71
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0641 extended narrow 42006 exact_mppi 17 OK 2.3
+0642 extended narrow 42006 rrt_guided 17 OK 0.18
+0643 extended narrow 42006 rrt_online 17 OK 0.77
+0644 extended narrow 42006 rrt_cached 17 OK 1.06
+0645 extended narrow 42006 neupan 31 OK 33.12
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0646 extended narrow 42006 exact_mppi 31 OK 2.5
+0647 extended narrow 42006 rrt_guided 31 OK 0.73
+0648 extended narrow 42006 rrt_online 31 OK 1.85
+0649 extended narrow 42006 rrt_cached 31 OK 0.92
+0650 extended narrow 42006 rrt_connect 31 OK 0.27
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0651 extended narrow 42006 exact_mppi 73 OK 2.24
+0652 extended narrow 42006 rrt_guided 73 OK 0.19
+0653 extended narrow 42006 rrt_online 73 OK 0.75
+0654 extended narrow 42006 rrt_cached 73 OK 0.81
+0655 extended narrow 42006 rrt_connect 73 OK 0.21
+0656 extended narrow 42006 neupan 73 OK 29.84
+0657 extended narrow 42007 neupan 17 OK 37.52
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0658 extended narrow 42007 exact_mppi 17 OK 2.43
+0659 extended narrow 42007 rrt_guided 17 OK 0.2
+0660 extended narrow 42007 rrt_online 17 OK 1.08
+0661 extended narrow 42007 rrt_cached 17 OK 0.89
+0662 extended narrow 42007 rrt_connect 17 OK 0.22
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0663 extended narrow 42007 exact_mppi 31 OK 2.57
+0664 extended narrow 42007 rrt_guided 31 OK 0.19
+0665 extended narrow 42007 rrt_online 31 OK 0.85
+0666 extended narrow 42007 rrt_cached 31 OK 0.75
+0667 extended narrow 42007 rrt_connect 31 OK 0.13
+0668 extended narrow 42007 neupan 31 decision_budget 19.94
+0669 extended narrow 42007 rrt_guided 73 OK 0.25
+0670 extended narrow 42007 rrt_online 73 OK 1.06
+0671 extended narrow 42007 rrt_cached 73 OK 1.04
+0672 extended narrow 42007 rrt_connect 73 OK 0.26
+0673 extended narrow 42007 neupan 73 OK 40.65
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0674 extended narrow 42007 exact_mppi 73 OK 2.6
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0675 extended narrow 42008 exact_mppi 17 OK 2.54
+0676 extended narrow 42008 rrt_guided 17 OK 0.19
+0677 extended narrow 42008 rrt_online 17 OK 0.89
+0678 extended narrow 42008 rrt_cached 17 OK 0.86
+0679 extended narrow 42008 rrt_connect 17 OK 0.24
+0680 extended narrow 42008 neupan 17 decision_budget 24.98
+0681 extended narrow 42008 rrt_guided 31 OK 2.52
+0682 extended narrow 42008 rrt_online 31 decision_budget 9.66
+0683 extended narrow 42008 rrt_cached 31 decision_budget 6.59
+0684 extended narrow 42008 rrt_connect 31 OK 2.04
+0685 extended narrow 42008 neupan 31 decision_budget 2.22
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0686 extended narrow 42008 exact_mppi 31 OK 17.17
+0687 extended narrow 42008 rrt_online 73 OK 5.84
+0688 extended narrow 42008 rrt_cached 73 OK 4.0
+0689 extended narrow 42008 rrt_connect 73 OK 0.77
+0690 extended narrow 42008 neupan 73 decision_budget 1.31
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0691 extended narrow 42008 exact_mppi 73 OK 2.52
+0692 extended narrow 42008 rrt_guided 73 OK 0.2
+0693 extended narrow 42009 rrt_guided 17 OK 0.21
+0694 extended narrow 42009 rrt_online 17 OK 0.99
+0695 extended narrow 42009 rrt_cached 17 OK 0.96
+0696 extended narrow 42009 rrt_connect 17 OK 0.24
+0697 extended narrow 42009 neupan 17 decision_budget 14.34
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0698 extended narrow 42009 exact_mppi 17 OK 2.75
+0699 extended narrow 42009 rrt_online 31 OK 0.97
+0700 extended narrow 42009 rrt_cached 31 OK 1.01
+0701 extended narrow 42009 rrt_connect 31 OK 0.21
+0702 extended narrow 42009 neupan 31 decision_budget 16.27
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0703 extended narrow 42009 exact_mppi 31 OK 3.58
+0704 extended narrow 42009 rrt_guided 31 OK 1.12
+0705 extended narrow 42009 rrt_cached 73 OK 9.25
+0706 extended narrow 42009 rrt_connect 73 OK 8.64
+0707 extended narrow 42009 neupan 73 decision_budget 7.92
+[[35mMPPI[0m] [33mWARNING[0m: [33mCollision lookahead time is greater than the number of trajectory samples, setti
+ng it to the maximum number of samples (15).[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mConfigured MPPI Controller[0m
+[[35mMPPI[0m] [32mINFO[0m: [32mOptimizer reset[0m
+0708 extended narrow 42009 exact_mppi 73 OK 2.82
+0709 extended narrow 42009 rrt_guided 73 OK 0.23
+0710 extended narrow 42009 rrt_online 73 OK 1.23
+0711 moving crossing 43000 rrt_online 17 OK 0.91
+0712 moving crossing 43000 rrt_cached 17 OK 0.97
+0713 moving crossing 43000 rrt_cached 31 OK 0.92
+0714 moving crossing 43000 rrt_online 31 OK 1.35
+0715 moving crossing 43000 rrt_online 73 OK 1.59
+0716 moving crossing 43000 rrt_cached 73 OK 0.79
+0717 moving crossing 43001 rrt_cached 17 OK 1.1
+0718 moving crossing 43001 rrt_online 17 OK 1.15
+0719 moving crossing 43001 rrt_online 31 OK 1.12
+0720 moving crossing 43001 rrt_cached 31 OK 1.07
+0721 moving crossing 43001 rrt_cached 73 OK 1.03
+0722 moving crossing 43001 rrt_online 73 OK 1.14
+0723 moving crossing 43002 rrt_online 17 OK 1.09
+0724 moving crossing 43002 rrt_cached 17 OK 1.27
+0725 moving crossing 43002 rrt_cached 31 OK 1.58
+0726 moving crossing 43002 rrt_online 31 OK 1.21
+0727 moving crossing 43002 rrt_online 73 OK 1.17
+0728 moving crossing 43002 rrt_cached 73 OK 1.21
+0729 moving crossing 43003 rrt_cached 17 OK 1.41
+0730 moving crossing 43003 rrt_online 17 OK 1.4
+0731 moving crossing 43003 rrt_online 31 OK 1.42
+0732 moving crossing 43003 rrt_cached 31 OK 1.37
+0733 moving crossing 43003 rrt_cached 73 OK 1.77
+0734 moving crossing 43003 rrt_online 73 OK 1.48
+0735 moving crossing 43004 rrt_online 17 OK 1.1
+0736 moving crossing 43004 rrt_cached 17 OK 0.93
+0737 moving crossing 43004 rrt_cached 31 OK 2.18
+0738 moving crossing 43004 rrt_online 31 OK 0.91
+0739 moving crossing 43004 rrt_online 73 OK 0.94
+0740 moving crossing 43004 rrt_cached 73 OK 1.11
+0741 moving head_on 43000 rrt_online 17 OK 1.02
+0742 moving head_on 43000 rrt_cached 17 OK 0.91
+0743 moving head_on 43000 rrt_cached 31 OK 0.94
+0744 moving head_on 43000 rrt_online 31 OK 0.83
+0745 moving head_on 43000 rrt_online 73 OK 0.81
+0746 moving head_on 43000 rrt_cached 73 OK 0.85
+0747 moving head_on 43001 rrt_cached 17 OK 0.75
+0748 moving head_on 43001 rrt_online 17 OK 1.1
+0749 moving head_on 43001 rrt_online 31 OK 0.85
+0750 moving head_on 43001 rrt_cached 31 OK 0.82
+0751 moving head_on 43001 rrt_cached 73 OK 0.87
+0752 moving head_on 43001 rrt_online 73 OK 0.85
+0753 moving head_on 43002 rrt_online 17 OK 0.9
+0754 moving head_on 43002 rrt_cached 17 OK 0.85
+0755 moving head_on 43002 rrt_cached 31 OK 0.86
+0756 moving head_on 43002 rrt_online 31 OK 0.79
+0757 moving head_on 43002 rrt_online 73 OK 0.8
+0758 moving head_on 43002 rrt_cached 73 OK 0.85
+0759 moving head_on 43003 rrt_cached 17 OK 0.74
+0760 moving head_on 43003 rrt_online 17 OK 0.78
+0761 moving head_on 43003 rrt_online 31 OK 0.7
+0762 moving head_on 43003 rrt_cached 31 OK 0.69
+0763 moving head_on 43003 rrt_cached 73 OK 0.74
+0764 moving head_on 43003 rrt_online 73 OK 0.72
+0765 moving head_on 43004 rrt_online 17 OK 0.71
+0766 moving head_on 43004 rrt_cached 17 OK 0.8
+0767 moving head_on 43004 rrt_cached 31 OK 0.77
+0768 moving head_on 43004 rrt_online 31 OK 1.4
+0769 moving head_on 43004 rrt_online 73 OK 0.92
+0770 moving head_on 43004 rrt_cached 73 OK 0.86
+0771 moving overtaking 43000 rrt_online 17 OK 0.71
+0772 moving overtaking 43000 rrt_cached 17 OK 0.78
+0773 moving overtaking 43000 rrt_cached 31 OK 0.75
+0774 moving overtaking 43000 rrt_online 31 OK 0.82
+0775 moving overtaking 43000 rrt_online 73 OK 0.78
+0776 moving overtaking 43000 rrt_cached 73 OK 0.73
+0777 moving overtaking 43001 rrt_cached 17 OK 0.76
+0778 moving overtaking 43001 rrt_online 17 OK 0.86
+0779 moving overtaking 43001 rrt_online 31 OK 0.76
+0780 moving overtaking 43001 rrt_cached 31 OK 0.77
+0781 moving overtaking 43001 rrt_cached 73 OK 0.81
+0782 moving overtaking 43001 rrt_online 73 OK 0.75
+0783 moving overtaking 43002 rrt_online 17 OK 0.75
+0784 moving overtaking 43002 rrt_cached 17 OK 0.74
+0785 moving overtaking 43002 rrt_cached 31 OK 0.75
+0786 moving overtaking 43002 rrt_online 31 OK 0.76
+0787 moving overtaking 43002 rrt_online 73 OK 0.76
+0788 moving overtaking 43002 rrt_cached 73 OK 0.78
+0789 moving overtaking 43003 rrt_cached 17 OK 0.73
+0790 moving overtaking 43003 rrt_online 17 OK 0.8
+0791 moving overtaking 43003 rrt_online 31 OK 0.75
+0792 moving overtaking 43003 rrt_cached 31 OK 0.81
+0793 moving overtaking 43003 rrt_cached 73 OK 0.81
+0794 moving overtaking 43003 rrt_online 73 OK 0.82
+0795 moving overtaking 43004 rrt_online 17 OK 0.84
+0796 moving overtaking 43004 rrt_cached 17 OK 0.78
+0797 moving overtaking 43004 rrt_cached 31 OK 0.77
+0798 moving overtaking 43004 rrt_online 31 OK 0.77
+0799 moving overtaking 43004 rrt_online 73 OK 0.76
+0800 moving overtaking 43004 rrt_cached 73 OK 0.86
+0801 moving door_wait 43000 rrt_online 17 OK 1.08
+0802 moving door_wait 43000 rrt_cached 17 OK 2.13
+0803 moving door_wait 43000 rrt_cached 31 OK 1.09
+0804 moving door_wait 43000 rrt_online 31 OK 1.01
+0805 moving door_wait 43000 rrt_online 73 OK 0.96
+0806 moving door_wait 43000 rrt_cached 73 OK 1.0
+0807 moving door_wait 43001 rrt_cached 17 OK 1.0
+0808 moving door_wait 43001 rrt_online 17 OK 1.01
+0809 moving door_wait 43001 rrt_online 31 OK 1.06
+0810 moving door_wait 43001 rrt_cached 31 OK 1.17
+0811 moving door_wait 43001 rrt_cached 73 OK 1.1
+0812 moving door_wait 43001 rrt_online 73 OK 1.03
+0813 moving door_wait 43002 rrt_online 17 OK 0.97
+0814 moving door_wait 43002 rrt_cached 17 OK 0.99
+0815 moving door_wait 43002 rrt_cached 31 OK 0.97
+0816 moving door_wait 43002 rrt_online 31 OK 0.91
+0817 moving door_wait 43002 rrt_online 73 OK 1.03
+0818 moving door_wait 43002 rrt_cached 73 OK 0.98
+0819 moving door_wait 43003 rrt_cached 17 OK 0.96
+0820 moving door_wait 43003 rrt_online 17 OK 1.02
+0821 moving door_wait 43003 rrt_online 31 OK 1.01
+0822 moving door_wait 43003 rrt_cached 31 OK 0.94
+0823 moving door_wait 43003 rrt_cached 73 OK 1.01
+0824 moving door_wait 43003 rrt_online 73 OK 0.98
+0825 moving door_wait 43004 rrt_online 17 OK 1.02
+0826 moving door_wait 43004 rrt_cached 17 OK 0.99
+0827 moving door_wait 43004 rrt_cached 31 OK 1.04
+0828 moving door_wait 43004 rrt_online 31 OK 1.17
+0829 moving door_wait 43004 rrt_online 73 OK 1.47
+0830 moving door_wait 43004 rrt_cached 73 OK 1.06
+0831 moving door_detour 43000 rrt_online 17 OK 1.19
+0832 moving door_detour 43000 rrt_cached 17 OK 1.21
+0833 moving door_detour 43000 rrt_cached 31 OK 1.31
+0834 moving door_detour 43000 rrt_online 31 OK 1.21
+0835 moving door_detour 43000 rrt_online 73 OK 1.27
+0836 moving door_detour 43000 rrt_cached 73 OK 1.31
+0837 moving door_detour 43001 rrt_cached 17 OK 1.28
+0838 moving door_detour 43001 rrt_online 17 OK 1.29
+0839 moving door_detour 43001 rrt_online 31 OK 1.23
+0840 moving door_detour 43001 rrt_cached 31 OK 1.29
+0841 moving door_detour 43001 rrt_cached 73 OK 1.17
+0842 moving door_detour 43001 rrt_online 73 OK 1.27
+0843 moving door_detour 43002 rrt_online 17 OK 1.35
+0844 moving door_detour 43002 rrt_cached 17 OK 1.28
+0845 moving door_detour 43002 rrt_cached 31 OK 1.43
+0846 moving door_detour 43002 rrt_online 31 OK 1.29
+0847 moving door_detour 43002 rrt_online 73 OK 1.23
+0848 moving door_detour 43002 rrt_cached 73 OK 1.29
+0849 moving door_detour 43003 rrt_cached 17 OK 1.33
+0850 moving door_detour 43003 rrt_online 17 OK 2.1
+0851 moving door_detour 43003 rrt_online 31 OK 1.35
+0852 moving door_detour 43003 rrt_cached 31 OK 1.38
+0853 moving door_detour 43003 rrt_cached 73 OK 1.31
+0854 moving door_detour 43003 rrt_online 73 OK 1.37
+0855 moving door_detour 43004 rrt_online 17 OK 1.38
+0856 moving door_detour 43004 rrt_cached 17 OK 1.43
+0857 moving door_detour 43004 rrt_cached 31 OK 1.51
+0858 moving door_detour 43004 rrt_online 31 OK 1.29
+0859 moving door_detour 43004 rrt_online 73 OK 1.32
+0860 moving door_detour 43004 rrt_cached 73 OK 1.44
+0861 moving door_reopen 43000 rrt_online 17 OK 1.25
+0862 moving door_reopen 43000 rrt_cached 17 OK 1.25
+0863 moving door_reopen 43000 rrt_cached 31 OK 1.29
+0864 moving door_reopen 43000 rrt_online 31 OK 1.25
+0865 moving door_reopen 43000 rrt_online 73 OK 1.18
+0866 moving door_reopen 43000 rrt_cached 73 OK 1.48
+0867 moving door_reopen 43001 rrt_cached 17 OK 1.28
+0868 moving door_reopen 43001 rrt_online 17 OK 1.35
+0869 moving door_reopen 43001 rrt_online 31 OK 1.38
+0870 moving door_reopen 43001 rrt_cached 31 OK 1.26
+0871 moving door_reopen 43001 rrt_cached 73 OK 2.38
+0872 moving door_reopen 43001 rrt_online 73 OK 1.23
+0873 moving door_reopen 43002 rrt_online 17 OK 1.23
+0874 moving door_reopen 43002 rrt_cached 17 OK 1.38
+0875 moving door_reopen 43002 rrt_cached 31 OK 1.53
+0876 moving door_reopen 43002 rrt_online 31 OK 1.51
+0877 moving door_reopen 43002 rrt_online 73 OK 1.37
+0878 moving door_reopen 43002 rrt_cached 73 OK 1.6
+0879 moving door_reopen 43003 rrt_cached 17 OK 1.8
+0880 moving door_reopen 43003 rrt_online 17 OK 1.41
+0881 moving door_reopen 43003 rrt_online 31 OK 1.25
+0882 moving door_reopen 43003 rrt_cached 31 OK 1.24
+0883 moving door_reopen 43003 rrt_cached 73 OK 1.32
+0884 moving door_reopen 43003 rrt_online 73 OK 1.27
+0885 moving door_reopen 43004 rrt_online 17 OK 1.26
+0886 moving door_reopen 43004 rrt_cached 17 OK 1.33
+0887 moving door_reopen 43004 rrt_cached 31 OK 1.22
+0888 moving door_reopen 43004 rrt_online 31 OK 1.32
+0889 moving door_reopen 43004 rrt_online 73 OK 1.47
+0890 moving door_reopen 43004 rrt_cached 73 OK 1.5
+0891 moving door_closed 43000 rrt_online 17 timeout_stalled 3.74
+0892 moving door_closed 43000 rrt_cached 17 timeout_stalled 2.88
+0893 moving door_closed 43000 rrt_cached 31 timeout_stalled 3.06
+0894 moving door_closed 43000 rrt_online 31 timeout_stalled 3.13
+0895 moving door_closed 43000 rrt_online 73 timeout_stalled 3.17
+0896 moving door_closed 43000 rrt_cached 73 timeout_stalled 2.88
+0897 moving door_closed 43001 rrt_cached 17 timeout_stalled 3.04
+0898 moving door_closed 43001 rrt_online 17 timeout_stalled 2.97
+0899 moving door_closed 43001 rrt_online 31 timeout_stalled 3.11
+0900 moving door_closed 43001 rrt_cached 31 timeout_stalled 4.43
+0901 moving door_closed 43001 rrt_cached 73 timeout_stalled 2.81
+0902 moving door_closed 43001 rrt_online 73 timeout_stalled 2.92
+0903 moving door_closed 43002 rrt_online 17 timeout_stalled 3.21
+0904 moving door_closed 43002 rrt_cached 17 timeout_stalled 3.23
+0905 moving door_closed 43002 rrt_cached 31 timeout_stalled 3.18
+0906 moving door_closed 43002 rrt_online 31 timeout_stalled 3.19
+0907 moving door_closed 43002 rrt_online 73 timeout_stalled 1.57
+0908 moving door_closed 43002 rrt_cached 73 timeout_stalled 2.71
+0909 moving door_closed 43003 rrt_cached 17 timeout_stalled 3.18
+0910 moving door_closed 43003 rrt_online 17 timeout_stalled 3.44
+0911 moving door_closed 43003 rrt_online 31 timeout_stalled 3.11
+0912 moving door_closed 43003 rrt_cached 31 timeout_stalled 3.07
+0913 moving door_closed 43003 rrt_cached 73 timeout_stalled 2.94
+0914 moving door_closed 43003 rrt_online 73 timeout_stalled 3.18
+0915 moving door_closed 43004 rrt_online 17 timeout_stalled 2.89
+0916 moving door_closed 43004 rrt_cached 17 timeout_stalled 3.06
+0917 moving door_closed 43004 rrt_cached 31 timeout_stalled 2.94
+0918 moving door_closed 43004 rrt_online 31 timeout_stalled 2.77
+0919 moving door_closed 43004 rrt_online 73 timeout_stalled 4.11
+0920 moving door_closed 43004 rrt_cached 73 timeout_stalled 3.13
+COMPLETE 920
