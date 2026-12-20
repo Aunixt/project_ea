@@ -15,7 +15,7 @@ from .motion import MotionDWA, dense_path, predicted_clearance
 
 @dataclass(frozen=True)
 class Parameters(RRTParameters):
-    local: LocalParameters = field(default_factory=LocalParameters)
+    local: LocalParameters = field(default_factory=lambda: LocalParameters(horizon=2.0))
     motion: str = "predict"
     buffer_rate: float = 0.12
     wait_seconds: float = 2.5
@@ -63,6 +63,7 @@ class Online(MotionDWA):
         self.path = dense_path(path)
         self.progress = 0
         self.arc = np.r_[0., np.cumsum(np.linalg.norm(np.diff(self.path, axis=0), axis=1))]
+        self.arc_length = self.arc
         self.tight = clearance(self.path, self.scene.rectangles) < .9
         self.wait_since = self.stopped_since = None
         self.last_arc = None
@@ -150,6 +151,8 @@ class Online(MotionDWA):
         self.next_try = self.tick*DT+self.options.retry_seconds*backoff
 
     def decide(self, state, previous, observation=None):
+        # Yielding may bypass sampling for this step.
+        self.candidate_counts = (0, 0, 0)
         now = self.tick*DT
         obstacles = observation.obstacles if observation is not None else ()
         # Synchronize before testing the door, including ticks on which

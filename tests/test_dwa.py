@@ -3,7 +3,7 @@ import unittest
 import numpy as np
 
 from navlab.environment.worlds import Scene, DT
-from navlab.methods.dwa_v2.planner import DWA, Parameters, path_cost, path_distance
+from navlab.methods.dwa.planner import DWA, Parameters, path_cost, path_distance
 
 
 class DWAStudyTests(unittest.TestCase):
@@ -58,3 +58,19 @@ class DWAStudyTests(unittest.TestCase):
         for mode in ("end","mean","max"):
             unweighted = DWA(corner, Parameters(path_cost_mode=mode), path)
             np.testing.assert_allclose(unweighted._score(*args), baseline._score(*args))
+
+
+    def test_online_motion_filter_rejects_all_candidates(self):
+        from navlab.methods.rrt_online.motion import MotionDWA
+        from navlab.observation import MovingObstacle, Observation
+
+        scene = Scene("open", 1, [2., 2., 0.], [10., 2., 0.], [])
+        path = np.array([[2., 2.], [4., 2.], [10., 2.]])
+        planner = MotionDWA(scene, Parameters(), path, "predict")
+        state = np.array(scene.start)
+        previous = np.zeros(2)
+        self.assertGreater(planner.decide(state, previous)[0], 0)
+        obstacle = MovingObstacle(1, (2.55, 2.), (-0.5, 0.), 0.3)
+        observation = Observation(0., DT, (obstacle,))
+        np.testing.assert_allclose(planner.decide(state, previous, observation), [0., 0.])
+        self.assertEqual(planner.no_safe_steps, 1)

@@ -3,8 +3,8 @@ from .methods import load_method
 
 OPTIONS = {
     "horizon": (float, "DWA prediction duration (s)"),
-    "path_weight": (float, "A* DWA v2 path deviation weight"),
-    "path_cost_mode": (str, "A* DWA v2 deviation metric: end, mean or max"),
+    "path_weight": (float, "A* DWA path deviation weight"),
+    "path_cost_mode": (str, "A* DWA deviation metric: end, mean or max"),
     "steering_accel": (float, "Paired EXACT-MPPI prediction angular acceleration limit (rad/s^2)"),
     "cruise_fraction": (float, "Fraction of paired EXACT-MPPI proposals at maximum speed"),
     "paired_margin": (float, "Soft obstacle clearance for paired EXACT-MPPI (m)"),
@@ -47,7 +47,7 @@ def parse_options(args):
         raise ValueError("Seeds must be nonnegative")
     if args.command == "compare" and args.seed is not None:
         raise ValueError("--seed is for demo. compare uses fixed map seeds")
-    if args.show_path and args.method in {"dwa", "dwa_v2", "apf", "apf_escape", "apf_virtual"}:
+    if args.show_path and args.method in {"dwa", "apf", "apf_escape", "apf_virtual"}:
         raise ValueError(f"{args.method} does not produce a global route")
     overrides = {key: vars(args)[key] for key in OPTIONS if vars(args)[key] is not None}
     if not overrides:
@@ -56,10 +56,10 @@ def parse_options(args):
         raise ValueError("Planner overrides require demo or compare")
     result = {}
     for name in ([args.method] if args.command=="demo" else args.methods or []):
-        if "horizon" in overrides and name not in {"dwa_v2", "astar_dwa_v2"}:
-            raise ValueError("--horizon requires dwa_v2 or astar_dwa_v2")
-        if {"path_weight", "path_cost_mode"} & overrides.keys() and name != "astar_dwa_v2":
-            raise ValueError("Path deviation settings require astar_dwa_v2")
+        if "horizon" in overrides and name not in {"dwa", "astar_dwa"}:
+            raise ValueError("--horizon requires dwa or astar_dwa")
+        if {"path_weight", "path_cost_mode"} & overrides.keys() and name != "astar_dwa":
+            raise ValueError("Path deviation settings require astar_dwa")
         if "path_cost_mode" in overrides and overrides.get("path_weight", 0) <= 0:
             raise ValueError("--path-cost requires a positive --path-weight")
         plugin = load_method(name)

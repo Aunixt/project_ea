@@ -4,7 +4,7 @@
 
 | 负责内容 | 建议修改范围 |
 | --- | --- |
-| DWA | `navlab/methods/dwa/` 的 `planner.py`、`parameters.py`。A* 引导版在 `astar_dwa/` 复用同一控制器。带制动检查的新版在 `dwa_v2/` 与 `astar_dwa_v2/`。 |
+| DWA | `navlab/methods/dwa/` 的 `planner.py`、`parameters.py`。A* 引导版在 `astar_dwa/` 复用同一控制器。 |
 | APF | `navlab/methods/apf/` 和 `tests/test_apf.py`。 |
 | RRT-Connect | `navlab/methods/rrt_connect/` 包含规划、跟踪和参数。 |
 | 点云导航 | 静态点云算法见 `navlab/methods/neupan/` 和 `navlab/methods/exact_mppi/`。 |
