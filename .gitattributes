@@ -1,0 +1,2 @@
+navlab/methods/*/*.patch text eol=lf -whitespace
+navlab/methods/neupan/model/*.pth binary

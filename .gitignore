@@ -4,5 +4,5 @@ __pycache__/
 .pytest_cache/
 tmp/
 archive/
-results/demo/
-results/runs/
+results/
+output/

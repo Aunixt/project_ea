@@ -1,0 +1,16 @@
+# Use a separate Python 3.12 environment. NeuPAN pins SciPy <= 1.13.
+ir-sim==2.12.1
+numpy==2.2.6
+scipy==1.13.0
+torch==2.15.0
+cvxpy==1.9.4
+cvxpylayers==1.2.0
+clarabel==0.11.1
+diffcp==1.1.9
+rich
+dill
+gctl==1.2
+colorama
+scikit-learn
+PyYAML
+ecos

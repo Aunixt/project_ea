@@ -1,8 +1,8 @@
 # 移动机器人避障导航
 
-小组共用的 IR-SIM 仿真与评测工程。当前可直接运行基础 DWA（`dwa`）和 A* 引导 DWA（`astar_dwa`）。两者共用局部控制器，后者额外使用 A* 路线上的中间目标。
+四组导航算法共用 IR-SIM 差速机器人、地图与评测接口。默认无窗口运行。建议先用 `astar_dwa_v2` 体验静态绕障，再用 `rrt_cached` 观察动态堵门时的等待和绕行。
 
-## 安装与首次运行
+## 快速开始
 
 在仓库根目录打开 PowerShell，使用 Python 3.13。
 
@@ -10,28 +10,49 @@
 py -3.13 -m venv .venv
 $py = '.\.venv\Scripts\python.exe'
 & $py -m pip install -r requirements-lock.txt
-& $py -m unittest discover -s tests -v
-& $py run.py verify
-& $py run.py demo --scene u_shape --seed 1000 --method astar_dwa
+& $py run.py demo --scene u_shape --seed 1000 --method astar_dwa_v2
+& $py run.py demo --scene door_detour --seed 9100 --algorithm-seed 17 --method rrt_cached --show-path --speed 4
 ```
 
-其他系统可使用对应虚拟环境的 Python 执行相同命令。`requirements.txt` 列出直接依赖，`requirements-lock.txt` 固定已测试的依赖版本。用 `run.py --help` 查看当前分支可用的算法和场景。
+`--show` 打开仿真窗口。`--show-path` 显示全局路线，`--speed 4` 每四步绘制一次。无图形环境时去掉这三个选项。完整参数见 `run.py --help`。
 
-默认无窗口运行，单次轨迹写到 `results/demo/`。若 Python 已安装 Tk，可在 PowerShell 中设置 `$env:MPLBACKEND = 'TkAgg'`，然后在 `demo` 命令末尾加 `--show`。
+## 算法选择
 
-## 对比算法
+| 方法 | 用途 |
+| --- | --- |
+| `dwa`、`astar_dwa` | 基础动态窗口法，后者使用 A* 引导 |
+| `dwa_v2`、`astar_dwa_v2` | 增加制动检查，默认预测 3 秒。后者支持路径偏离代价 |
+| `apf`、`apf_escape`、`apf_virtual` | 经典人工势场法、沿墙脱困、虚拟目标点引导 |
+| `rrt_connect`、`rrt_guided` | 双向采样规划与纯追踪，后者增加窄门引导和自适应限速 |
+| `rrt_online`、`rrt_cached` | 动态避障与在线重规划，后者比较等待和绕行成本并复用候选路径 |
+| `neupan`、`exact_mppi` | 静态点云导航，需按[独立环境说明](POINT_CLOUD.md)安装 |
+
+动态避障使用当前观测预测短期运动。其他算法以静态场景为主，运行器检测到动态碰撞时仍会记录失败。
+
+## 演示与比较
 
 ```powershell
-& $py run.py compare --suite static --methods dwa astar_dwa --output results/runs/static01
-& $py run.py compare --suite dynamic --methods dwa astar_dwa --output results/runs/dynamic01
+& $py run.py demo --scene random --seed 1009 --method astar_dwa_v2 --path-weight 0.05 --path-cost mean --horizon 3
+& $py run.py compare --suite static --methods astar_dwa_v2 apf_virtual rrt_guided --output results/runs/static01
+& $py run.py compare --suite doors --methods rrt_online rrt_cached --algorithm-seed 17 --output results/runs/doors01
 ```
 
 | 测试集 | 场景 | 地图种子 |
 | --- | --- | --- |
 | `static`（默认） | 随机障碍 `random`、U 形 `u_shape`、窄门 `narrow` | 每类 1000–1009 |
 | `dynamic` | 横穿 `crossing`、迎面 `head_on`、追赶 `overtaking` | 每类 3000–3004 |
+| `doors` | 堵门等待、绕行、重开与封闭 | 每类 9100–9104 |
 
-基础控制器没有主动预测移动障碍物，动态测试可能出现碰撞。运行器会记录成功和失败，动态判定包含相邻仿真步之间的相对运动。
+单次演示默认写到 `results/demo/`，同名轨迹会更新。指定 `--output` 可另存到新目录。`results/` 和 `output/` 默认不提交。
+
+## 测试
+
+```powershell
+& $py -m unittest discover -s tests -v
+& $py run.py verify
+```
+
+未安装可选点云后端时，对应测试会跳过。
 
 ## 基线与验证
 
@@ -50,9 +71,8 @@ $py = '.\.venv\Scripts\python.exe'
 
 批量结果包括 `episodes.csv`、`traces/*.npz` 和 `traces/scenes/`。轨迹包含位姿、请求与实际速度、决策耗时和全局路径。各回合按场景、地图种子和算法配对。运行产生的数据默认留在本地，需要共享的正式数据请单独归档。
 
-## 小组开发
+## 代码与来源
 
-- [协作与算法接入](CONTRIBUTING.md)包含目录分工、接口样例和动态场景规则。
-- [算法目录](navlab/methods/)按子目录组织，APF 与预测式 DWA 目录目前提供接入说明。
-- [仿真环境](navlab/environment/)负责地图和障碍物，[观测接口](navlab/observation.py)提供当前运动状态，[评测模块](navlab/evaluation/)统一运行与核查。
-- [来源与复用说明](SOURCES.md)记录依赖、算法参考和 AI 辅助范围。
+[算法目录](navlab/methods/) · [协作接口](CONTRIBUTING.md) · [来源与许可](SOURCES.md)
+
+历史实验和专项脚本保留在 [DWA](https://github.com/Aunixt/project_ea/tree/DWA)、[APF](https://github.com/Aunixt/project_ea/tree/APF)、[RRT](https://github.com/Aunixt/project_ea/tree/feature/rrt-connect) 和 [点云](https://github.com/Aunixt/project_ea/tree/feature/neupan) 分支。

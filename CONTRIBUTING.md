@@ -4,10 +4,10 @@
 
 | 负责内容 | 建议修改范围 |
 | --- | --- |
-| DWA | `navlab/methods/dwa/` 的 `planner.py`、`parameters.py`。A* 引导版在 `astar_dwa/` 复用同一控制器。 |
+| DWA | `navlab/methods/dwa/` 的 `planner.py`、`parameters.py`。A* 引导版在 `astar_dwa/` 复用同一控制器。带制动检查的新版在 `dwa_v2/` 与 `astar_dwa_v2/`。 |
 | APF | `navlab/methods/apf/` 和 `tests/test_apf.py`。 |
-| RRT-Connect | 拓展分支的 `navlab/methods/rrt_connect/` 包含规划、跟踪和参数。 |
-| 另一项拓展 | 预测式 DWA 可在 `navlab/methods/predictive_dwa/` 实现，复用基础 DWA。其他算法另建同名目录。 |
+| RRT-Connect | `navlab/methods/rrt_connect/` 包含规划、跟踪和参数。 |
+| 点云导航 | 静态点云算法见 `navlab/methods/neupan/` 和 `navlab/methods/exact_mppi/`。 |
 
 `navlab/environment/` 管理地图（`worlds.py`）、运动规则（`obstacles.py`）和动态碰撞判定（`collision.py`）。`navlab/evaluation/` 负责仿真、计时和验证。新增算法一般无需修改这两个目录。旧版 `navlab.worlds`、`navlab.planners`、`navlab.runner` 等导入仍可用。
 
@@ -33,7 +33,7 @@ def build(scene, parameters, seed):
 
 ## 怎样跑同一批地图
 
-安装步骤见 [README](README.md)。在项目根目录运行，批量对比请指定新目录。APF 接入后可把 `astar_dwa` 换成 `apf`。
+安装步骤见 [README](README.md)。在项目根目录运行，批量对比请指定新目录。静态对比可把 `astar_dwa` 换成 `apf`。
 
 ```powershell
 .\.venv\Scripts\python.exe run.py demo --method dwa --scene narrow --seed 1000
@@ -57,4 +57,4 @@ def build(scene, parameters, seed):
 
 运行器传入 [Observation](navlab/observation.py)。控制器可读取 `observation.time`、`observation.dt` 和 `observation.obstacles`。每个障碍物含 `id`、`position`、`velocity` 和 `radius`。静态地图的障碍物元组为空，静态矩形仍从 `scene.rectangles` 获取。仅使用当前观测做预测，不要在算法中读取场景种子推算未来轨迹。旧版双参数 `decide` 仍可运行。
 
-已有控制器保留静态决策逻辑，动态场景用来检查观测、时间同步和碰撞记录。通过场景不代表已实现动态避障。预测式控制器由对应同学另行接入。动态碰撞根据双方每步实际位移的相对线段最短距离判断，物理接触与算法安全裕量分开。CSV 额外记录 `min_dynamic_clearance_m`，轨迹 `moving_obstacles` 的维度为 `(步数+1, 障碍物数, 5)`，最后一维依次为 x、y、vx、vy、半径。
+基础控制器保留静态决策逻辑，动态场景用来检查观测、时间同步和碰撞记录。通过场景不代表已实现动态避障。使用 `rrt_online` 和 `rrt_cached` 对比固定阈值与自适应决策。DWA 新增的 `moving_cost` 默认返回 0。动态碰撞根据双方每步实际位移的相对线段最短距离判断，物理接触与算法安全裕量分开。CSV 额外记录 `min_dynamic_clearance_m`，轨迹 `moving_obstacles` 的维度为 `(步数+1, 障碍物数, 5)`，最后一维依次为 x、y、vx、vy、半径。

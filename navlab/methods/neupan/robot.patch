@@ -1,0 +1,45 @@
+diff --git a/neupan/robot/robot.py b/neupan/robot/robot.py
+index 00219ce..ba25e0a 100644
+--- a/neupan/robot/robot.py
++++ b/neupan/robot/robot.py
+@@ -40,6 +40,8 @@ class robot:
+         wheelbase: Optional[float] = None,
+         length: Optional[float] = None,
+         width: Optional[float] = None,
++        min_speed: Optional[list[float]] = None,
++        normalize_halfspaces: bool = False,
+         **kwargs,
+     ):
+         
+@@ -51,6 +53,12 @@ class robot:
+         self.vertices = self.cal_vertices(vertices, length, width, wheelbase)
+         
+         self.G, self.h = gen_inequal_from_vertex(self.vertices)
++        if normalize_halfspaces:
++            # Equivalent geometry with stable dual-label scales for small robots.
++            # Opt-in: existing pretrained models retain their original G/h.
++            normal_lengths = np.linalg.norm(self.G, axis=1, keepdims=True)
++            self.G = self.G / normal_lengths
++            self.h = self.h / normal_lengths
+ 
+         self.T = receding
+         self.dt = step_time
+@@ -59,6 +67,9 @@ class robot:
+         self.kinematics = kinematics
+         self.max_speed = np.c_[max_speed] if isinstance(max_speed, list) else max_speed
+         self.max_acce = np.c_[max_acce] if isinstance(max_acce, list) else max_acce
++        self.min_speed = None if min_speed is None else np.asarray(min_speed, dtype=float).reshape(2, 1)
++        if self.min_speed is not None and np.any(self.min_speed > self.max_speed):
++            raise ValueError("min_speed must not exceed max_speed")
+ 
+         if kinematics == 'acker':
+             if self.max_speed[1] >= 1.57:
+@@ -231,6 +242,8 @@ class robot:
+ 
+         constraints += [ cp.abs(self.indep_u[:, 1:] - self.indep_u[:, :-1] ) <= self.acce_bound ] 
+         constraints += [ cp.abs(self.indep_u) <= self.speed_bound]
++        if self.min_speed is not None:
++            constraints += [self.indep_u >= self.min_speed]
+         constraints += [ self.indep_s[:, 0:1] == self.para_s[:, 0:1] ]
+ 
+         return constraints

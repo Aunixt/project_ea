@@ -1,11 +1,14 @@
-"""Repeatable non-reactive motion for the three dynamic smoke-test scenarios."""
+"""Simulator motion for open-field encounters and temporary or persistent blockages."""
 from ..observation import MovingObstacle, Observation
+from .doorways import DOOR_KINDS, PausingObstacle, traffic
 
 DYNAMIC_KINDS = ("crossing", "head_on", "overtaking")
 DYNAMIC_SEEDS = range(3000, 3005)
 
 
 def initial_obstacles(kind, seed):
+    if kind in DOOR_KINDS:
+        return traffic(kind, seed)
     # Five offsets per family. All motion is along world axes with zero heading.
     shift = (-0.8, -0.2, 0., 0.2, 0.8)[seed % 5]
     if kind == "crossing":
@@ -32,6 +35,9 @@ def observe(objects, specs, step, dt):
     for obj, spec in zip(objects, specs, strict=True):
         position = tuple(map(float, obj.state[:2, 0]))
         velocity = spec.velocity
+        if (isinstance(spec, PausingObstacle) and step >= spec.stop_step
+                and (spec.restart_step is None or step < spec.restart_step)):
+            velocity = (0., 0.)
         # Stop before leaving the arena. No reaction to the robot.
         if any(not spec.radius <= p + v*dt <= 20-spec.radius
                for p, v in zip(position, velocity)):

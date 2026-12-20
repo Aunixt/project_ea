@@ -1,5 +1,5 @@
 """IR-SIM integration, paired evaluation, raw per-episode and per-step records."""
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
 from datetime import datetime
 from pathlib import Path
 from time import perf_counter
@@ -12,13 +12,13 @@ import json
 import os
 import platform
 
-os.environ.setdefault("MPLBACKEND","Agg")
 import irsim
 import numpy as np
 
-from ..environment.worlds import ROOT, DT, astar, generate, save_scene, clearance
+from ..environment.worlds import ROOT, DT, Scene, astar, generate, save_scene, clearance
 from ..environment.obstacles import DYNAMIC_KINDS, DYNAMIC_SEEDS, initial_obstacles, observe
 from ..environment.collision import moving_clearance
+from ..environment.doorways import DOOR_KINDS, DOOR_SEEDS
 from ..methods import METHODS, PlanningFailure, load_method
 
 BASELINE_METHODS = ("dwa", "astar_dwa")
@@ -27,7 +27,25 @@ SEEDS = list(range(1000,1010))
 WEIGHTS = (0.1,0.4,1.0)
 
 
-def run(scene, method, parameters, output, display=False, algorithm_seed=None):
+@dataclass(frozen=True)
+class SharedRoute:
+    path: np.ndarray | None
+    planning_ms: float
+
+
+def run(scene, method, parameters, output, display=False, algorithm_seed=None, *, movers=None,
+        show_path=False, speed=1, shared_route=None):
+    if display:
+        # Let Matplotlib choose an installed GUI first. A shell or earlier
+        # headless run may have explicitly selected the non-interactive Agg.
+        import matplotlib.pyplot as plt
+        if plt.get_backend().lower() == "agg":
+            try:
+                plt.switch_backend("TkAgg")
+            except ImportError as exc:
+                raise RuntimeError(
+                    "--show requires a GUI backend. Enable Tk or Qt, or run without --show."
+                ) from exc
     plugin = load_method(method)
     if parameters is None:
         parameters = plugin.Parameters()
@@ -36,19 +54,31 @@ def run(scene, method, parameters, output, display=False, algorithm_seed=None):
     seed = scene.seed if algorithm_seed is None else algorithm_seed
     output = Path(output)
     output.mkdir(parents=True,exist_ok=True)
-    scene_file = save_scene(scene,output/"scenes")
+    specs = initial_obstacles(scene.kind, scene.seed) if movers is None else tuple(movers)
+    scene_file = save_scene(scene,output/"scenes", movers=specs)
     init_start = perf_counter()
     planning_failure = False
     path = None
     try:
-        planner, path = plugin.build(scene, parameters, seed)
+        if shared_route is None:
+            planner, path = plugin.build(scene, parameters, seed)
+        elif shared_route.path is None:
+            raise PlanningFailure("The shared RRT-Connect search failed")
+        else:
+            planner, path = plugin.build(scene, parameters, seed, shared_path=shared_route.path)
     except PlanningFailure:
         planning_failure = True
         planner = None
     planning_ms = (perf_counter()-init_start)*1000
+    if shared_route is not None:
+        planning_ms += shared_route.planning_ms
+    backend_setup_ms = None
+    if hasattr(planner, "prepare_backend"):
+        setup_start = perf_counter()
+        planner.prepare_backend()
+        backend_setup_ms = (perf_counter() - setup_start) * 1000
     env = irsim.make(str(scene_file),display=display,headless=not display,log_level="ERROR",seed=scene.seed)
     robot = env.robot
-    specs = initial_obstacles(scene.kind, scene.seed)
     objects = env.obstacle_list[len(scene.rectangles):]
     observation = observe(objects, specs, 0, DT)
     history = [observation] if specs else []
@@ -56,6 +86,7 @@ def run(scene, method, parameters, output, display=False, algorithm_seed=None):
     accepts_observation = planner is not None and "observation" in signature(planner.decide).parameters
     states = [robot.state[:3,0].copy()]
     commands, times, applied = [], [], []
+    counts = []
     reason = "timeout"
     start_wall = perf_counter()
     min_clearance = float(clearance(states[0][:2],scene.rectangles))
@@ -84,6 +115,8 @@ def run(scene, method, parameters, output, display=False, algorithm_seed=None):
                     reason = "decision_budget"
                     break
                 commands.append(action.copy())
+                if hasattr(planner, "candidate_counts"):
+                    counts.append(planner.candidate_counts)
                 if specs:
                     velocities = [list(o.velocity) for o in observation.obstacles]
                     env.step([action.tolist(), *velocities], action_id=[robot.id, *(o.id for o in objects)])
@@ -102,7 +135,11 @@ def run(scene, method, parameters, output, display=False, algorithm_seed=None):
                     history.append(observation)
                 min_clearance = min(min_clearance,segment_clearance)
                 states.append(current)
-                if display:
+                if display and (step % speed == 0 or step == 1199 or robot.collision_flag
+                                or segment_clearance <= 0 or np.linalg.norm(current[:2]-scene.goal[:2]) < .3):
+                    if show_path and path is not None:
+                        guide = getattr(planner, "path", path)
+                        env.draw_trajectory(np.asarray(guide).T, "b--", refresh=True)
                     env.render(0.001)
                 if robot.collision_flag or segment_clearance <= 0:
                     reason = "collision"
@@ -115,15 +152,20 @@ def run(scene, method, parameters, output, display=False, algorithm_seed=None):
                     reason = "timeout_stalled"
     finally:
         if display:
-            env.end(0)
+            # IR-SIM calls plt.pause in display mode. Zero waits indefinitely.
+            env.end(1.0)
     states = np.asarray(states)
     tag = plugin.trace_tag(parameters, seed) if hasattr(plugin, "trace_tag") else f"s{seed}"
     trace_id = f"{scene.name}__{method}__{tag}"
     extra = {}
+    if counts:
+        extra["candidate_counts"] = np.asarray(counts, dtype=np.int32)
     if specs:
         extra["moving_obstacles"] = np.asarray([
             [[*o.position, *o.velocity, o.radius] for o in obs.obstacles] for obs in history
         ])
+    if hasattr(planner, "navigation_trace"):
+        extra.update(planner.navigation_trace())
     np.savez_compressed(output/f"{trace_id}.npz",states=states, **extra,
                         actions=np.asarray(commands).reshape(-1,2),
                         applied=np.asarray(applied).reshape(-1,2),
@@ -144,6 +186,12 @@ def run(scene, method, parameters, output, display=False, algorithm_seed=None):
     }
     if specs:
         row["min_dynamic_clearance_m"] = min_dynamic
+    if hasattr(planner, "navigation_metrics"):
+        row.update(planner.navigation_metrics())
+    if backend_setup_ms is not None:
+        row["backend_setup_ms"] = backend_setup_ms
+    if shared_route is not None:
+        row["shared_rrt_planning_ms"] = shared_route.planning_ms
     if method not in BASELINE_METHODS:
         row["algorithm_seed"] = seed
     return row
@@ -234,17 +282,26 @@ def evaluate(output=None):
     print("All episodes saved, including failures.",flush=True)
 
 
-def demo(kind="u_shape",seed=1000,method="astar_dwa",display=False,algorithm_seed=None):
-    row=run(generate(kind,seed),method,None,ROOT/"results"/"demo",display,algorithm_seed)
+def demo(kind="u_shape",seed=1000,method="astar_dwa",display=False,algorithm_seed=None,
+         *, parameters=None, show_path=False, speed=1, output=None):
+    destination = Path(output) if output else ROOT/"results"/"demo"
+    if output:
+        destination.mkdir(exist_ok=False, parents=True)
+    row=run(generate(kind,seed),method,parameters,destination,display,algorithm_seed,
+            show_path=show_path, speed=speed)
+    if output:
+        write_csv([row],destination/"episodes.csv")
     print(json.dumps(row,ensure_ascii=False,indent=2))
 
 
-def compare(methods, output, algorithm_seed=None, suite="static"):
-    """Run all requested methods on the same scenarios in a fresh directory."""
+def compare(methods, output, algorithm_seed=None, suite="static", *, parameters=None):
+    """Run the same scenarios for everyone without touching the original report."""
     if suite == "static":
         kinds, seeds = KINDS, SEEDS
     elif suite == "dynamic":
         kinds, seeds = DYNAMIC_KINDS, DYNAMIC_SEEDS
+    elif suite == "doors":
+        kinds, seeds = DOOR_KINDS, DOOR_SEEDS
     else:
         raise ValueError(f"Unknown suite: {suite}")
     if len(methods) < 2 or len(set(methods)) != len(methods):
@@ -259,7 +316,7 @@ def compare(methods, output, algorithm_seed=None, suite="static"):
             # Rotate the starting method to distribute cold starts.
             first = index % len(methods)
             for method in methods[first:] + methods[:first]:
-                row = run(generate(kind,seed), method, None, destination/"traces",
+                row = run(generate(kind,seed), method, (parameters or {}).get(method), destination/"traces",
                           algorithm_seed=algorithm_seed)
                 rows.append(row)
                 write_csv(rows, destination/"episodes.csv")

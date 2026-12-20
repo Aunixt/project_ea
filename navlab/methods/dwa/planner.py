@@ -29,6 +29,10 @@ class DWA:
                 target = point
         return target
 
+    def moving_cost(self, position, trajectories, observation):
+        # Original DWA intentionally ignores dynamic objects.
+        return 0.
+
     def decide(self, state, previous, observation=None):
         p = self.p
         target = self.target(state)
@@ -56,6 +60,9 @@ class DWA:
         cost = (p.goal_weight*distance+p.heading_weight*heading
                 +p.obstacle_weight/(free_distance+0.15)
                 +p.speed_weight*(1-v)+p.turn_weight*np.abs(w))
+        if observation is not None and observation.obstacles:
+            cost += self.moving_cost(state[:2], trajectories, observation)
+            admissible &= np.isfinite(cost)
         cost[~admissible] = np.inf
         if np.any(admissible):
             return np.array([v[np.argmin(cost)],w[np.argmin(cost)]])
