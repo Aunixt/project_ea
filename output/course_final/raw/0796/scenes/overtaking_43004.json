@@ -1,0 +1,29 @@
+{
+  "kind": "overtaking",
+  "seed": 43004,
+  "start": [
+    2.0,
+    10.0,
+    0.0
+  ],
+  "goal": [
+    18.0,
+    10.0,
+    0.0
+  ],
+  "rectangles": [],
+  "moving_obstacles": [
+    {
+      "id": 0,
+      "position": [
+        6.0,
+        10.68
+      ],
+      "velocity": [
+        0.55,
+        0.0
+      ],
+      "radius": 0.3
+    }
+  ]
+}
