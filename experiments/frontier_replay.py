@@ -33,23 +33,37 @@ def packed(z, row):
 
 def collect(roots, policy):
     records = []
+    index = {}
     for root in roots:
         meta = json.loads((root/"design.json").read_text(encoding="utf8"))
         with (root/"episodes.csv").open(encoding="utf-8-sig", newline="") as f:
-            rows = {(r["scene"], int(r["seed"]), int(r["algorithm_seed"]), r["policy"]): r
-                    for r in csv.DictReader(f)}
-        for kind, index in meta["maps"]:
+            rows = list(csv.DictReader(f))
+        by_id = {(r["scene"], int(r["seed"]), int(r["algorithm_seed"]), r["policy"]): r
+                 for r in rows}
+        for kind, map_id in meta["maps"]:
             for seed in meta["seeds"]:
-                scene = json.loads((root/f"known/scenes/{kind}_{index}.json").read_text(encoding="utf8"))
-                case = {"scene": scene}
-                for method, name in [("known", "known"), (policy, "online")]:
-                    row = rows[kind, index, seed, method]
-                    with np.load(root/method/(row["trace_id"]+".npz")) as z:
-                        case[name] = packed(z, row)
-                b = json.dumps(case, separators=(",", ":")).encode()
-                records.append(dict(kind=kind, map=index, seed=seed, range=meta["range_m"],
-                                    suite=meta["suite"], data=base64.b64encode(
-                                        gzip.compress(b, compresslevel=6, mtime=0)).decode()))
+                key = (kind, map_id, seed, meta["range_m"])
+                for method in meta["policies"]:
+                    if method != "known" and policy not in ("all", method):
+                        continue
+                    methods = index.setdefault(key, {})
+                    if method in methods:
+                        raise ValueError(f"Duplicate {method} for {key}")
+                    methods[method] = (root/method, by_id[kind, map_id, seed, method], meta["suite"])
+    for (kind, map_id, seed, radius), methods in index.items():
+        for choice in sorted(set(methods)-{"known"}, key=lambda p: (p != "wide", p)):
+            case = {}
+            for method, name in [("known", "known"), (choice, "online")]:
+                folder, row, suite = methods[method]
+                scene = json.loads((folder/f"scenes/{kind}_{map_id}.json").read_text(encoding="utf8"))
+                if case.setdefault("scene", scene) != scene:
+                    raise ValueError(f"Unpaired map {kind}_{map_id}")
+                with np.load(folder/(row["trace_id"]+".npz")) as z:
+                    case[name] = packed(z, row)
+            b = json.dumps(case, separators=(",", ":")).encode()
+            records.append(dict(kind=kind, map=map_id, seed=seed, range=radius, policy=choice,
+                                suite=methods["known"][2], data=base64.b64encode(
+                                    gzip.compress(b, compresslevel=6, mtime=0)).decode()))
     return records
 
 

@@ -21,6 +21,15 @@ class RecordingController:
 
 
 class ScanMapTests(unittest.TestCase):
+    def test_fine_cells_resolve_a_tighter_observed_doorway(self):
+        from experiments.frontier_gate_probe import probe
+        coarse = probe(.7, .025, .1)
+        fine = probe(.7, .025, .05)
+        self.assertEqual(coarse["hard_clear"], 0)
+        self.assertEqual(fine["hard_clear"], 1)
+        self.assertEqual(fine["preferred_clear"], 0)
+        self.assertEqual(probe(1.2, .025, .1)["preferred_clear"], 1)
+
     def test_shadow_and_world_frame_memory(self):
         grid = ScanMap()
         lidar = StaticLidar([[6., 5., .8, 6.]], 240, 6.)

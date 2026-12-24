@@ -116,6 +116,39 @@ def decision(parent, output):
     plt.close(fig)
 
 
+def forks(parent, output):
+    """Three identical initial scans with different remote wall openings."""
+    root = parent / "lidar_forks"
+    fig, axes = plt.subplots(1, 3, figsize=(14., 6.35))
+    fig.subplots_adjust(left=.035, right=.98, top=.77, bottom=.17, wspace=.14)
+    fig.text(.035, .924, "只改变远处的开口，起步时三组点云完全相同", fontsize=20, weight="bold")
+    fig.text(.035, .858, "67000 号布局　·　种子 17　　 橙色虚线为已知全图，绿色实线为点云探索。"
+             "下图显示整趟行驶轨迹，灰色障碍物为事后叠加。", color=MUTED)
+    starts = []
+    for ax, (kind, name) in zip(axes, [("fork_middle", "出口在中间"),
+                                       ("fork_top", "出口在上方"),
+                                       ("fork_bottom", "出口在下方")]):
+        scene, a, first = read(root, kind, 67000, 17, "known")
+        _, b, second = read(root, kind, 67000, 17, "wide")
+        starts.append(second["states"])
+        frame(ax, scene)
+        ax.plot(*second["states"][:, :2].T, color=TEAL, linewidth=2.8, zorder=4)
+        ax.plot(*first["states"][:, :2].T, color=ORANGE, linestyle=(0, (4, 2)), linewidth=2, zorder=5)
+        ax.text(0., 1.055, name, transform=ax.transAxes, weight="bold", fontsize=13)
+        ax.text(.61, 1.055, a["sim_time_s"]+" s", transform=ax.transAxes, color=ORANGE, weight="bold")
+        ax.text(.84, 1.055, b["sim_time_s"]+" s", transform=ax.transAxes, color=TEAL, weight="bold")
+        if kind != "fork_middle":
+            ax.scatter(*second["states"][227, :2], s=80, marker="D", facecolor=PURPLE,
+                       edgecolor="white", zorder=10)
+    np.testing.assert_array_equal(starts[1][:228], starts[2][:228])
+    fig.text(.035, .085, "上、下出口两次试验中，点云版都先走进中间的盲巷，掉头后都先向上探索。"
+             "到紫色菱形处（22.7 s），两次扫描才首次出现差异。", color=NAVY, fontsize=11)
+    fig.text(.035, .038, "两次点云版的速度指令首次发生差异是在 25.6 s。全图版从第一个控制步就能选择不同方向。",
+             color=MUTED, fontsize=10)
+    fig.savefig(output/"forks.png", dpi=160)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument("parent",type=Path,help="Directory holding lidar_original, lidar_stress, lidar_lookahead")
@@ -125,3 +158,5 @@ if __name__ == "__main__":
     args.output.mkdir(parents=True,exist_ok=True)
     overview(args.parent,args.output)
     decision(args.parent,args.output)
+    if (args.parent/"lidar_forks").exists():
+        forks(args.parent,args.output)

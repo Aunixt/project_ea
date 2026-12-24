@@ -5,12 +5,14 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
+import numpy as np
+
 from .frontier_audit import audit, require
 from .frontier_report import report, table
 from .frontier_twins import evaluate
 
 
-def verify(directory, work, deep=False, course=False):
+def verify(directory, work, deep=False, course=False, replay=None):
     roots = []
     for line in (directory/"SHA256SUMS").read_text(encoding="utf8").splitlines():
         checksum, name = line.split("  ")
@@ -53,7 +55,26 @@ def verify(directory, work, deep=False, course=False):
             for key in a:
                 if a[key] != b[key]:
                     require(abs(float(a[key])-float(b[key])) < 1.e-7, f"{name} {key}")
+    if (directory/"latency.csv").exists():
+        records = table(directory/"latency.csv")
+        with np.load(directory/"serial_ms.npz") as timings:
+            require(len(timings.files) == len(records), "repeat trials")
+            for i, r in enumerate(records):
+                values = timings[f"trial_{i}"]
+                require(int(r["decisions"]) == len(values), "repeat steps")
+                require(int(r["serial_over100"]) == sum(values > 100), "repeat overshoots")
+                np.testing.assert_allclose([float(r[k]) for k in
+                                            ("serial_mean_ms", "serial_p95_ms", "serial_max_ms")],
+                                           [values.mean(), np.percentile(values, 95), values.max()])
+    if (directory/"twins.csv").exists():
+        require(table(directory/"twins.csv") == table(work/"lidar_forks"/"twins.csv"), "twins table")
+    if (directory/"gate_driving.csv").exists():
+        from .frontier_gate_probe import verify as verify_gates
+        verify_gates(directory, deep=deep)
     print(f"Verified {len(roots)} archives and three tables")
+    if replay:
+        from .frontier_replay import render
+        render(roots, replay, "all")
 
 
 if __name__ == "__main__":
@@ -61,6 +82,7 @@ if __name__ == "__main__":
     cli.add_argument("directory", type=Path, nargs="?", default=Path("results/frontier_20261224"))
     cli.add_argument("--deep", action="store_true", help="Regenerate scans, check route and motion logs")
     cli.add_argument("--match-course", action="store_true", help="Requires the archived course Git object")
+    cli.add_argument("--replay", type=Path, help="Regenerate the standalone paired replay from archives")
     args = cli.parse_args()
     with TemporaryDirectory() as scratch:
-        verify(args.directory, Path(scratch), args.deep, args.match_course)
+        verify(args.directory, Path(scratch), args.deep, args.match_course, args.replay)

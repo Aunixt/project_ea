@@ -29,6 +29,7 @@ background:var(--bg);margin-right:6px;border-radius:3px;vertical-align:-1px}
 <nav>
 <select id="scene" aria-label="选择地图"></select>
 <select id="seed" aria-label="算法种子"></select>
+<select id="policy" aria-label="点云策略"></select>
 <label><input id="show" type="checkbox">叠加真值轮廓</label>
 </nav>
 </header>
@@ -61,6 +62,7 @@ const $=id=>document.getElementById(id);
 const names={original:'原图',holdout:'新随机图',trap:'深 U 形',slalom:'三道交错门',detour:'长盲巷',narrow:'窄门',u_shape:'U 形',random:'随机图',
   fork_top:'同起点 · 上出口',fork_bottom:'同起点 · 下出口',fork_middle:'同起点 · 中出口'};
 const kindName=c=>names[c.suite]||names[c.kind]||c.kind;
+const policies={wide:'宽通道优先',basic:'初版',lookahead:'绕行估计',steady:'航向偏好'};
 const key=c=>kindName(c)+' '+c.map+' · '+c.range+' m';
 const options=(id,list)=>$(id).replaceChildren(...list.map(([value,label])=>new Option(label,value)));
 options('scene',[...new Set(cases.map(key))].map(k=>[k,k]));
@@ -78,10 +80,11 @@ async function load(change=true) {
   let group=cases.filter(c=>key(c)===$('scene').value);
   if(change) {
     const previous=$('seed').value;
-    options('seed',group.map(c=>[c.seed,'种子 '+c.seed]));
+    options('seed',[...new Set(group.map(c=>c.seed))].map(seed=>[seed,'种子 '+seed]));
     if(group.some(c=>c.seed===+previous)) $('seed').value=previous;
+    options('policy',[...new Set(group.map(c=>c.policy))].map(p=>[p,policies[p]]));
   }
-  const c=group.find(c=>c.seed===+$('seed').value);
+  const c=group.find(c=>c.seed===+$('seed').value&&c.policy===$('policy').value);
   const compressed=Uint8Array.from(atob(c.data),x=>x.charCodeAt(0));
   const raw=await new Response(new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
   if(id!==job)return;
@@ -102,7 +105,7 @@ function seek(t) {
   draw('known',i,null); const fraction=draw('online',i,route);
   const why={initial:'首次建图',retry:'重新搜索',stall:'检测到停滞',extend:'延伸路线',blocked:'原路线受阻'};
   $('note').textContent='右图已观测 '+fraction+'% 的场地。'+(route?
-      '第 '+visible.length+' / '+rec.online.routes.length+' 次规划发生在 '+(route.t/10).toFixed(1)+' s，因'+
+      '第 '+visible.length+' / '+rec.online.routes.length+' 次规划发生在 '+(route.t/10).toFixed(1)+' s。'+
       why[route.reason]+(route.target?'，在已知区域内连接终点。':'，选择靠近边界的临时目标。'):'尚未找到可行路线。');
 }
 function draw(which,t,route){
@@ -162,6 +165,7 @@ $('next').onclick=()=>{if(!rec)return;stop();seek(rec.online.routes.find(r=>r.t>
 $('show').onchange=()=>seek(pos);
 $('speed').onchange=()=>speed=+$('speed').value;
 $('scene').onchange=()=>load();$('seed').onchange=()=>load(false);
+$('policy').onchange=()=>load(false);
 if(cases.length){
   $('scene').value=key(cases.find(c=>c.map===42001)||cases[0]);
   load().catch(e=>$('note').textContent='请使用支持 gzip 解压的新版浏览器打开。'+e);

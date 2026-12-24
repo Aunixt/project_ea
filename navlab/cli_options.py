@@ -2,6 +2,7 @@
 from .methods import load_method
 
 OPTIONS = {
+    "cell": (float, "Frontier grid cell size (0.1 or 0.05 m)"),
     "range_m": (float, "Static LiDAR maximum range (m)"),
     "policy": (str, "Frontier ranking: basic, wide, lookahead or steady"),
     "steering_accel": (float, "Paired EXACT-MPPI prediction angular acceleration limit (rad/s^2)"),
