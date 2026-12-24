@@ -11,8 +11,8 @@ class Parameters:
     policy: str = "wide"
 
     def __post_init__(self):
-        if self.policy not in ("basic", "wide"):
-            raise ValueError("Expected basic or wide frontier scoring")
+        if self.policy not in ("basic", "wide", "lookahead"):
+            raise ValueError("Expected basic, wide or lookahead frontier scoring")
         if self.cell not in (.05, .1) or self.beams < 60 or not 2 <= self.range_m <= 20:
             raise ValueError("Use 5 or 10 cm cells, at least 60 rays and range 2–20 m")
         if self.max_iterations < 1 or not 0 < self.refresh_m < 10:

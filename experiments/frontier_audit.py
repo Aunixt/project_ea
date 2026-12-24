@@ -74,11 +74,12 @@ def archived_course():
         return subprocess.check_output(["git", "show", base + name])
 
     rows = csv.DictReader(io.StringIO(read("data/episodes.csv").decode("utf-8-sig")))
-    blobs = {(r["seed"], r["algorithm_seed"]): f"raw/{r['job']}/{r['trace_id']}.npz"
-             for r in rows if r["method"] == "exact_mppi" and r["scene"] == "random"}
+    blobs = {(r["scene"], r["seed"], r["algorithm_seed"]): f"raw/{r['job']}/{r['trace_id']}.npz"
+             for r in rows if r["method"] == "exact_mppi" and r["scene"] in
+             ("random", "u_shape", "narrow")}
 
     def compare(row, z):
-        data = read(blobs[row["seed"], row["algorithm_seed"]])
+        data = read(blobs[row["scene"], row["seed"], row["algorithm_seed"]])
         with np.load(io.BytesIO(data)) as old:
             for name in ["states", "global_path", "applied"]:
                 np.testing.assert_array_equal(z[name], old[name])
@@ -154,7 +155,7 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("folders", type=Path, nargs="+")
     cli.add_argument("--skip-scan-replay", action="store_true")
-    cli.add_argument("--match-course", action="store_true", help="Original 6 m cohort only")
+    cli.add_argument("--match-course", action="store_true", help="Course 6 m cohorts only")
     args = cli.parse_args()
     for folder in args.folders:
         audit(folder, not args.skip_scan_replay, args.match_course)

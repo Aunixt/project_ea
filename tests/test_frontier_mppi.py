@@ -6,7 +6,7 @@ import numpy as np
 from navlab.methods._lidar import StaticLidar
 from navlab.methods.frontier_mppi import Explorer, Parameters, ScanDriver
 from navlab.methods.frontier_mppi.mapping import FREE, HIT, UNKNOWN, ScanMap, GridSpace
-from navlab.methods.frontier_mppi.search import FrontierSearch, travel_field
+from navlab.methods.frontier_mppi.search import FrontierSearch, detour_cost, travel_field
 
 
 class RecordingController:
@@ -61,6 +61,16 @@ class ScanMapTests(unittest.TestCase):
 
 
 class ExplorationTests(unittest.TestCase):
+    def test_only_observed_walls_add_a_detour(self):
+        goal = np.array([18., 10.])
+        xy = np.array([[8., 14.], [8., 3.], [14., 10.]])
+        distances = np.full((200, 200), 20.)
+        np.testing.assert_allclose(detour_cost(distances, .1, goal, xy), 0.)
+        distances[110:120, 60:] = 0.
+        extra = detour_cost(distances, .1, goal, xy)
+        self.assertGreater(extra[0], extra[1] + 5.)
+        self.assertEqual(extra[2], 0.)
+
     @unittest.skipUnless(find_spec("exact_mppi"), "optional EXACT-MPPI checkout")
     def test_real_controller_receives_only_online_guidance(self):
         from exact_mppi.mppi_jax.models import footprint
