@@ -7,13 +7,27 @@ from navlab.environment.worlds import Scene, astar, generate
 
 
 STRESS = ("trap", "slalom", "detour")
+FORKS = ("fork_top", "fork_middle", "fork_bottom")
 
 
 def fixture(kind, seed):
-    if kind not in STRESS:
+    if kind not in STRESS + FORKS:
         return generate(kind, seed)
     rng = np.random.default_rng(seed)
-    if kind == "trap":
+    if kind in FORKS:
+        # Three worlds share the same corridor geometry and initial scans.
+        # Only the remote wall changes. Do not couple the algorithm seed to kind.
+        x, entry = rng.uniform(13., 14.), rng.uniform(4.4, 5.1)
+        gap, half = rng.uniform(2.2, 3.), rng.uniform(1.65, 2.05)
+        walls = [[(x+entry)/2, 10.+d*half, x-entry, .6] for d in (-1, 1)]
+        lo = dict(fork_top=20.-gap, fork_bottom=0., fork_middle=10.-gap/2)[kind]
+        hi = lo + gap
+        if lo > 1.e-6:
+            walls.append([x, lo/2, .6, lo])
+        if hi < 20.-1.e-6:
+            walls.append([x, (hi+20.)/2, .6, 20.-hi])
+        start, goal = [2., 10., 0.], [18., 10., 0.]
+    elif kind == "trap":
         # Deep blind pocket. The exit is behind the start and out of laser range.
         x = rng.uniform(8.8, 11.2)
         w = rng.uniform(3.6, 6.)

@@ -58,7 +58,8 @@ background:var(--bg);margin-right:6px;border-radius:3px;vertical-align:-1px}
 "use strict";
 const cases=/*CASES*/[];
 const $=id=>document.getElementById(id);
-const names={original:'原图',holdout:'新随机图',trap:'深 U 形',slalom:'三道交错门',detour:'长盲巷',narrow:'窄门',u_shape:'U 形',random:'随机图'};
+const names={original:'原图',holdout:'新随机图',trap:'深 U 形',slalom:'三道交错门',detour:'长盲巷',narrow:'窄门',u_shape:'U 形',random:'随机图',
+  fork_top:'同起点 · 上出口',fork_bottom:'同起点 · 下出口',fork_middle:'同起点 · 中出口'};
 const kindName=c=>names[c.suite]||names[c.kind]||c.kind;
 const key=c=>kindName(c)+' '+c.map+' · '+c.range+' m';
 const options=(id,list)=>$(id).replaceChildren(...list.map(([value,label])=>new Option(label,value)));

@@ -92,7 +92,8 @@ class ExactMPPI:
 
 
 def build(scene, parameters, seed, *, shared_path=None):
-    if scene.kind not in ("random", "u_shape", "narrow", "slalom", "trap", "detour"):
+    if scene.kind not in ("random", "u_shape", "narrow", "slalom", "trap", "detour",
+                          "fork_top", "fork_middle", "fork_bottom"):
         raise PlanningFailure("EXACT-MPPI here only supports static obstacles")
     path = reference_path(scene, parameters.guidance, seed, shared_path)
     lidar = StaticLidar(scene.rectangles, parameters.beams, parameters.range_m)

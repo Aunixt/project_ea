@@ -15,7 +15,7 @@ import numpy as np
 from navlab.environment.worlds import ROOT
 from navlab.evaluation.runner import run, write_csv
 from navlab.methods.frontier_mppi import Parameters
-from .frontier_scenes import fixture, STRESS
+from .frontier_scenes import fixture, FORKS, STRESS
 
 
 def design(args):
@@ -27,6 +27,8 @@ def design(args):
         return [(kind, 65000+i) for i in range(5) for kind in STRESS]
     if args.suite == "pilot":
         return [(kind, 61000+i) for i in range(2) for kind in STRESS]
+    if args.suite == "forks":
+        return [(kind, 67000+i) for i in range(5) for kind in FORKS]
     return [(args.suite, args.first+i) for i in range(args.count)]
 
 
@@ -68,7 +70,7 @@ def episode(scene, policy, seed, folder, radius):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("output", type=Path)
-    p.add_argument("--suite", choices=("original", "holdout", "pilot", "stress",
+    p.add_argument("--suite", choices=("original", "holdout", "pilot", "stress", "forks",
                                        "random", "narrow", "u_shape", *STRESS), default="original")
     p.add_argument("--first", type=int, default=62000)
     p.add_argument("--count", type=int, default=10)

@@ -61,6 +61,19 @@ class ScanMapTests(unittest.TestCase):
 
 
 class ExplorationTests(unittest.TestCase):
+    def test_forks_have_indistinguishable_starts_but_different_exits(self):
+        from experiments.frontier_scenes import FORKS, fixture
+        for seed in (67000, 67004):
+            scenes = [fixture(kind, seed) for kind in FORKS]
+            sensors = [StaticLidar(scene.rectangles, 240, 6.) for scene in scenes]
+            for pose in ([2., 10., 0.], [6., 10., 0.]):
+                initial = [s.points(np.array(pose)) for s in sensors]
+                for data in initial[1:]:
+                    np.testing.assert_array_equal(data, initial[0])
+            throat = [s.points(np.array([10., 10., 0.])) for s in sensors]
+            self.assertFalse(np.array_equal(throat[0], throat[1]))
+            np.testing.assert_array_equal(throat[0], throat[2])
+
     def test_only_observed_walls_add_a_detour(self):
         goal = np.array([18., 10.])
         xy = np.array([[8., 14.], [8., 3.], [14., 10.]])
