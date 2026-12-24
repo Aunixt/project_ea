@@ -75,7 +75,7 @@ def main():
     p.add_argument("--first", type=int, default=62000)
     p.add_argument("--count", type=int, default=10)
     p.add_argument("--seeds", nargs="+", type=int, default=[17, 31, 73])
-    p.add_argument("--policies", nargs="+", choices=("known", "basic", "wide", "lookahead"),
+    p.add_argument("--policies", nargs="+", choices=("known", "basic", "wide", "lookahead", "steady"),
                    default=["known", "wide"])
     p.add_argument("--range-m", type=float, default=6.)
     args = p.parse_args()

@@ -61,6 +61,19 @@ class ScanMapTests(unittest.TestCase):
 
 
 class ExplorationTests(unittest.TestCase):
+    def test_heading_preference_keeps_short_range_guides_in_free_space(self):
+        grid = ScanMap(range_m=2.)
+        pose = np.array([10., 10., 0.])
+        grid.update(pose, None, 0)
+        search = FrontierSearch([10., 18.], 17, 360, "steady")
+        right = search.plan(grid, pose[:2], heading=0.)
+        left = search.plan(grid, pose[:2], heading=np.pi)
+        self.assertGreater(right.points[-1, 0], left.points[-1, 0])
+        space = GridSpace(grid.distances(), grid.cell)
+        for route in (right, left):
+            self.assertFalse(route.terminal)
+            self.assertTrue(space.clear(route.points[0], route.points[-1]))
+
     def test_forks_have_indistinguishable_starts_but_different_exits(self):
         from experiments.frontier_scenes import FORKS, fixture
         for seed in (67000, 67004):

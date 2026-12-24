@@ -67,7 +67,8 @@ def detour_cost(obstacles, cell, goal, xy):
     return np.where(np.isfinite(costs), np.maximum(0., costs - direct - 1.e-8), 0.)
 
 
-def viewpoints(grid, distances, travel, goal, avoid, obstacles, start, wide, lookahead=False):
+def viewpoints(grid, distances, travel, goal, avoid, obstacles, start, wide, lookahead=False,
+               heading=None):
     """Rank stand-off positions just inside the reachable side of a frontier."""
     cell = grid.cell
     unknown = grid.cells == UNKNOWN
@@ -99,6 +100,11 @@ def viewpoints(grid, distances, travel, goal, avoid, obstacles, start, wide, loo
         score += 2. * np.maximum(0., min(2.6, grid.range_m*.55)-offset)
     if lookahead:
         score += detour_cost(obstacles, cell, goal, xy)
+    if heading is not None:
+        # Soft preference only. A U-turn is still possible in a cul-de-sac.
+        delta = xy - start
+        bearing = np.arctan2(delta[:, 1], delta[:, 0])
+        score += .65 * (1. - np.cos(bearing - heading))
     for point in avoid:
         score += 5 * np.maximum(0., 1.-np.linalg.norm(xy-point, axis=1)/2.)
     # Cluster nearby targets by retaining only the best in each 0.85 m patch.
@@ -118,9 +124,10 @@ class FrontierSearch:
         self.params = RRTParameters(max_iterations=max_iterations, passage_bias=0.)
         self.wide = policy != "basic"
         self.lookahead = policy == "lookahead"
+        self.steady = policy == "steady"
         self.queries = self.iterations = self.failures = 0
 
-    def plan(self, grid, start, avoid=()):
+    def plan(self, grid, start, avoid=(), heading=None):
         cell = grid.cell
         distances = grid.distances()
         hard = GridSpace(distances, cell)
@@ -145,7 +152,8 @@ class FrontierSearch:
         if hard.contains(self.goal) and reachable[tuple((self.goal / cell).astype(int))]:
             targets.append((self.goal, None))
         targets.extend(viewpoints(grid, distances, travel, self.goal, avoid, obstacles,
-                                  start, self.wide, self.lookahead and not targets))
+                                  start, self.wide, self.lookahead and not targets,
+                                  heading if self.steady else None))
         for end, frontier in targets[:3]:
             for space, preferred in ((regular, wide), (hard, regular)):
                 if not space.contains(end):

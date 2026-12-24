@@ -55,7 +55,8 @@ class Explorer:
                 return "blocked"
         if not self.route.terminal:
             # Short scans cannot afford a 2 m lookahead.
-            if len(guide) * .08 < min(self.p.refresh_m, .4 * self.p.range_m):
+            fraction = .55 if self.p.policy == "steady" else .4
+            if len(guide) * .08 < min(self.p.refresh_m, fraction * self.p.range_m):
                 return "extend"
         return None
 
@@ -66,7 +67,7 @@ class Explorer:
         self.mapping_ms.append((mapped-start)*1000)
         reason = self._need_route(state)
         if reason:
-            plan = self.search.plan(self.grid, state[:2], self.avoid[-5:])
+            plan = self.search.plan(self.grid, state[:2], self.avoid[-5:], heading=state[2])
             if plan is not None:
                 self.route = plan
                 self.controller.set_path(plan.points)
