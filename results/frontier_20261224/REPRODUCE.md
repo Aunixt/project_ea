@@ -11,7 +11,7 @@ python -m experiments.verify_frontier --replay results/runs/frontier-replay.html
 python -m experiments.verify_frontier --deep
 ```
 
-`--deep` 逐步重建扫描记录、通行判据、整段净距、命令限制和隐藏出口对照。若本地有课程答辩归档提交 `f18e3dc655a9f3bcf7a28392bcd1d01ba80499f8`，还可加 `--match-course` 逐项比对 90 条全图基线。上述命令解压到临时目录，原始归档不变。
+`--deep` 逐步重建扫描记录、通行判据、整段净距、命令限制和隐藏出口对照。若本地有课程答辩归档提交 `f18e3dc655a9f3bcf7a28392bcd1d01ba80499f8`，还可加 `--match-course` 逐项比对 90 条全图基线。上述命令解压到临时目录，原始归档不变。回放提供 540 组主实验配对和 24 组极窄门配对，每一组都把一个点云策略与对应的全图记录并排显示，同一个全图回合可能被多次使用。
 
 ## 配置仿真环境
 
@@ -87,6 +87,7 @@ $dirs = $names | ForEach-Object { Join-Path $base $_ }
 
 ```powershell
 & $py -m experiments.frontier_gate_probe "$base/report/gate_probe.csv" --drive "$base/extra_doors"
+& $py -m experiments.verify_frontier "$base/report" --replay "$base/report/full-replay.html"
 ```
 
 ## 数据来源

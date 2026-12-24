@@ -62,8 +62,9 @@ const $=id=>document.getElementById(id);
 const names={original:'原图',holdout:'新随机图',trap:'深 U 形',slalom:'三道交错门',detour:'长盲巷',narrow:'窄门',u_shape:'U 形',random:'随机图',
   fork_top:'同起点 · 上出口',fork_bottom:'同起点 · 下出口',fork_middle:'同起点 · 中出口'};
 const kindName=c=>names[c.suite]||names[c.kind]||c.kind;
-const policies={wide:'宽通道优先',basic:'初版',lookahead:'绕行估计',steady:'航向偏好'};
-const key=c=>kindName(c)+' '+c.map+' · '+c.range+' m';
+const policies={wide:'宽通道优先',basic:'初版',lookahead:'绕行估计',steady:'航向偏好',grid10:'10 cm 栅格',grid05:'5 cm 栅格'};
+const reasons={planning_failure:'初始规划失败',timeout:'超时',timeout_stalled:'停滞超时',collision:'碰撞'};
+const key=c=>c.suite==='gate'?'极窄门 '+c.width+' m · 诊断':kindName(c)+' '+c.map+' · '+c.range+' m';
 const options=(id,list)=>$(id).replaceChildren(...list.map(([value,label])=>new Option(label,value)));
 options('scene',[...new Set(cases.map(key))].map(k=>[k,k]));
 let rec, job=0, playing=false, pos=0, last=0, speed=2;
@@ -72,6 +73,7 @@ const ints=s=>new Int16Array(Uint8Array.from(atob(s),ch=>ch.charCodeAt(0)).buffe
 function stop(){playing=false; $('play').textContent='播放';}
 function metrics(d,id) {
   const time=(d.states.length-1)/10;
+  if(!time&&d.reason){$(id+'Data').textContent='全图路径未找到，未进入控制循环。';return;}
   $(id+'Data').innerHTML=[(d.reason?'结束 ':'到达 ')+time.toFixed(1)+' s','路程 '+d.length.toFixed(2)+' m',
       '最小净距 '+d.gap.toFixed(3)+' m','P95 '+d.timing.toFixed(1)+' ms'].map(v=>'<span>'+v+'</span>').join('');
 }
@@ -148,7 +150,7 @@ function draw(which,t,route){
   dot(rec.scene.start,.15,'#fff',color);
   dot(rec.scene.goal,.3,'#fff','#a22f48',.08);dot(rec.scene.goal,.12,'#a22f48','#a22f48',.01);
   dot(p,.2,color,'#fff',.07);line([p,[p[0]+Math.cos(p[2])*.42,p[1]+Math.sin(p[2])*.42]],color,.083);
-  $(online?'rightInfo':'leftInfo').textContent=k===d.states.length-1?(d.reason||'已到达'):
+  $(online?'rightInfo':'leftInfo').textContent=k===d.states.length-1?(reasons[d.reason]||d.reason||'已到达'):
         (!online?'跟踪全局路线':route?(route.target?'驶向终点':'探索边界'):'等待路线');
   return (seen*100/(d.n*d.n)).toFixed(1);
 }

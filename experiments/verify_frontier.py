@@ -74,7 +74,8 @@ def verify(directory, work, deep=False, course=False, replay=None):
     print(f"Verified {len(roots)} archives and three tables")
     if replay:
         from .frontier_replay import render
-        render(roots, replay, "all")
+        gates = directory/"gate_traces.zip"
+        render(roots, replay, "all", gates if gates.exists() else None)
 
 
 if __name__ == "__main__":

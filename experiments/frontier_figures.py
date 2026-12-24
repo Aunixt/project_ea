@@ -116,6 +116,65 @@ def decision(parent, output):
     plt.close(fig)
 
 
+def quantitative(parent, output):
+    """Ten map-level paired deltas and the effect of range and layout."""
+    fig, (ax, other) = plt.subplots(1, 2, figsize=(14, 7.5))
+    fig.subplots_adjust(left=.08, right=.945, top=.77, bottom=.15, wspace=.51)
+    fig.text(.035, .92, "点云探索在原随机图上平均多用 0.33 秒，在长盲巷里多用 27.24 秒", fontsize=19, weight="bold")
+    fig.text(.035, .86, "控制器均为 EXACT-MPPI　·　算法种子 17、31、73　·　对比同地图、同种子、同量程的实际通行时间",
+             color=MUTED)
+
+    def values(folder, scene, policy):
+        records = table(parent/("lidar_"+folder)/"episodes.csv")
+        return {(int(r["seed"]), int(r["algorithm_seed"])): float(r["sim_time_s"])
+                for r in records if r["scene"] == scene and r["policy"] == policy}
+
+    def pairs(folder, scene):
+        a, b = [values(folder, scene, p) for p in ("known", "wide")]
+        if a.keys() != b.keys():
+            raise ValueError("Unpaired plot")
+        return np.array([(a[k], b[k]) for k in sorted(a)])
+
+    for panel in [ax, other]:
+        panel.spines[:].set_visible(False)
+        panel.tick_params(length=0, labelsize=10, colors=MUTED, pad=8)
+        panel.set_axisbelow(True)
+        panel.set_facecolor("white")
+        panel.grid(axis="x", linewidth=.8, color="#e0e8ed")
+    ax.set_title("原 10 张随机图　点云版减全图版（秒）", loc="left", pad=14, fontsize=13, weight="bold")
+    data = pairs("original", "random")
+    delta = (data[:, 1] - data[:, 0]).reshape(10, 3)
+    ax.axvline(0, lw=1.3, color=NAVY)
+    ax.set(yticks=range(10), yticklabels=range(42000,42010), xlim=(-4.5,4.3), ylim=(9.65,-.65))
+    for i, ds in enumerate(delta):
+        col = TEAL if ds.mean() <= 0 else PURPLE
+        ax.hlines(i, ds.min(), ds.max(), color="#99aebb", lw=2)
+        ax.scatter(ds, [i]*3, marker="o", s=33, color="#a5b8c2", zorder=3)
+        ax.scatter(ds.mean(), i, marker="D", s=52, color=col, edgecolor="white", zorder=4)
+        text = f"{ds.mean():+.2f}" if abs(ds.mean())>.001 else "0.00"
+        ax.text(4.2, i, text, ha="right", va="center", color=col, fontsize=10, weight="bold")
+    ax.set_xlabel("负值表示点云更快，正值表示全图更快", color=MUTED, labelpad=10)
+    spec = [("original","random","原图 6 m"), ("4m","random","原图 4 m"),
+            ("2m","random","原图 2 m"), ("narrow","narrow","单窄门"),
+            ("u","u_shape","U 形"), ("stress","trap","深 U 形"),
+            ("stress","slalom","三道交错门"), ("stress","detour","长盲巷")]
+    other.set_title("不同条件下的平均通行时间（秒）", loc="left", pad=14, fontsize=13, weight="bold")
+    other.set(yticks=range(len(spec)), yticklabels=[s[2] for s in spec],
+              ylim=(len(spec)-.45,-.55), xlim=(0,60))
+    for i, (folder, scene, _) in enumerate(spec):
+        stats = pairs(folder, scene).mean(axis=0)
+        for j, (v, col) in enumerate(zip(stats,[ORANGE,TEAL])):
+            y = i + (j-.5) * .35
+            other.barh(y, v, height=.28, color=col)
+            other.text(v+.8, y, f"{v:.2f}", color=col, va="center", fontsize=9, weight="bold")
+    fig.text(.08, .027, "灰点为单次配对差值，菱形与右侧数字为三次均值。", color=MUTED, fontsize=10)
+    fig.text(.598, .027, "■ 已知全图", color=ORANGE, fontsize=11)
+    fig.text(.702, .027, "■ 点云探索", color=TEAL, fontsize=11)
+    fig.text(.807, .027, "未标量程时均为 6 m", color=MUTED, fontsize=10)
+    fig.savefig(output/"timing.png", dpi=155)
+    plt.close(fig)
+
+
 def forks(parent, output):
     """Three identical initial scans with different remote wall openings."""
     root = parent / "lidar_forks"
@@ -160,3 +219,5 @@ if __name__ == "__main__":
     decision(args.parent,args.output)
     if (args.parent/"lidar_forks").exists():
         forks(args.parent,args.output)
+    if all((args.parent/("lidar_"+s)).exists() for s in ("u", "narrow", "4m", "2m")):
+        quantitative(args.parent, args.output)

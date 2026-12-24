@@ -3,8 +3,10 @@ import argparse
 import base64
 import csv
 import gzip
+import io
 import json
 from pathlib import Path
+from zipfile import ZipFile
 
 import numpy as np
 
@@ -13,7 +15,8 @@ def packed(z, row):
     data = dict(states=np.round(z["states"], 4).tolist(),
                 length=round(float(row["path_length_m"]), 3),
                 gap=round(float(row["min_clearance_m"]), 3),
-                reason=row["failure_reason"], timing=round(float(row["p95_ms"]), 2))
+                reason=row["failure_reason"],
+                timing=round(float(row["p95_ms"]), 2) if row["p95_ms"] else None)
     if row["policy"] == "known":
         data["path"] = z["global_path"].tolist()
     else:
@@ -67,9 +70,34 @@ def collect(roots, policy):
     return records
 
 
-def render(roots, output, policy):
+def gate_cases(path):
+    """Include the rejected full-map paths and the 120 s timeouts too."""
+    with ZipFile(path) as archive:
+        records = csv.DictReader(io.StringIO(archive.read("driving.csv").decode("utf-8-sig")))
+        groups = {}
+        for row in records:
+            key = int(row["seed"]), int(row["algorithm_seed"])
+            label = row["variant"]
+            scene = json.loads(archive.read(f"{label}/scenes/narrow_{key[0]}.json"))
+            data = groups.setdefault(key, {"scene": scene, "width": row["gap_m"]})
+            if scene != data["scene"]:
+                raise ValueError("Unpaired gate")
+            with np.load(io.BytesIO(archive.read(f"{label}/{row['trace_id']}.npz"))) as z:
+                data[label] = packed(z, dict(row, policy=label))
+        for (index, seed), data in groups.items():
+            for label in ("grid10", "grid05"):
+                case = dict(scene=data["scene"], known=data["known"], online=data[label])
+                b = json.dumps(case, separators=(",", ":")).encode()
+                yield dict(kind="narrow", map=index, seed=seed, range=6, policy=label,
+                           suite="gate", width=data["width"], data=base64.b64encode(
+                               gzip.compress(b, compresslevel=6, mtime=0)).decode())
+
+
+def render(roots, output, policy, gates=None):
     template = Path(__file__).with_name("frontier_replay.html").read_text(encoding="utf8")
     cases = collect(roots, policy)
+    if gates:
+        cases.extend(gate_cases(gates))
     raw = json.dumps(cases, separators=(",", ":")).replace("<", r"\u003c")
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(template.replace("/*CASES*/[]", raw), encoding="utf8")
@@ -81,5 +109,6 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     parser.add_argument("roots", type=Path, nargs="+")
     parser.add_argument("--policy", default="wide")
+    parser.add_argument("--gates", type=Path, help="Optional gate_traces.zip")
     args = parser.parse_args()
-    render(args.roots, args.output, args.policy)
+    render(args.roots, args.output, args.policy, args.gates)
