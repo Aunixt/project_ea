@@ -4,6 +4,8 @@
 
 > [NeuPAN 与 EXACT-MPPI 的复现说明和实验归档](results/point_cloud/README.md) 包含 30 图共享路径对照、U 形直线参考消融和 720 回合多种子验证。用 Python 3.12 执行 `python -m experiments.verify_point_cloud` 可离线核验结果。两种方法为可选静态插件。
 
+> [只用激光点云的 RRT-Connect 与 EXACT-MPPI](results/frontier_20261224/README.md) 实现累积栅格建图和边界探索。答辩原 10 张随机图、3 个算法种子均通过，平均比全图方案多用 0.33 s。含盲巷、交错门、隐藏出口、缩短激光量程的压力测试与[离线回放命令](results/frontier_20261224/REPRODUCE.md)。
+
 这是按课程选题 A 做的可运行起步工程。使用 **IR-SIM 2.12.1** 驱动差速机器人，比较自行实现的基础 DWA 与 A* 路线引导 DWA。
 
 第三种方法 **RRT-Connect + Pure Pursuit** 于 2026-12-12 完成优化。原 30 张地图共 90 次仿真全部到达，零碰撞，平均完成时间从 26.81 秒降至 25.49 秒。另用 30 张新地图做配对复核，结果见文末“第三种方法”。既有 100 次 DWA 实验单独保留。
