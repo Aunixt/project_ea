@@ -1,4 +1,5 @@
-"""No neural backend needed to exercise the observation boundary and search."""
+"""Observation boundary, incremental search and optional backend integration."""
+from importlib.util import find_spec
 import unittest
 import numpy as np
 
@@ -60,6 +61,41 @@ class ScanMapTests(unittest.TestCase):
 
 
 class ExplorationTests(unittest.TestCase):
+    @unittest.skipUnless(find_spec("exact_mppi"), "optional EXACT-MPPI checkout")
+    def test_real_controller_receives_only_online_guidance(self):
+        from exact_mppi.mppi_jax.models import footprint
+        from navlab.environment.worlds import generate
+        from navlab.methods.frontier_mppi import build
+
+        if not hasattr(footprint, "Circle"):
+            self.skipTest("apply circle.patch")
+        scene = generate("random", 42000)
+        driver, initial = build(scene, Parameters(), 17)
+        self.assertIsNone(initial)
+        self.assertIsNone(driver.agent.controller.lidar)
+        self.assertIsNone(driver.agent.route)
+        driver.prepare_backend()
+        command = driver.decide(np.array(scene.start), np.zeros(2))
+        self.assertFalse(driver.agent.route.terminal)
+        self.assertGreater(command[0], 0.)
+        self.assertLessEqual(command[0], .15 + 1e-7)
+        self.assertLessEqual(abs(command[1]), .3 + 1e-7)
+        self.assertEqual(driver.navigation_metrics()["routes"], 1)
+
+    def test_replay_cannot_certify_a_route_using_future_scans(self):
+        from experiments.frontier_audit import check_routes
+        scene = {"rectangles": [], "goal": [18., 18., 0.]}
+        grid = ScanMap()
+        grid.first_seen[:] = 1
+        grid.first_seen[:70, :] = 0
+        trace = dict(global_path=[], first_seen=grid.first_seen, first_hit=grid.first_hit,
+                     states=np.array([[2., 2., 0.], [2., 2., 0.]]), decision_ms=[1, 1],
+                     map_ms=[0, 0], search_ms=[0, 0], route_ticks=np.array([0]),
+                     route_terminal=[True], frontiers=[[-1., -1.]],
+                     route_0=np.array([[2., 2.], [18., 18.]]))
+        with self.assertRaisesRegex(ValueError, "unknown or blocked"):
+            check_routes(trace, scene, Parameters().dict(), replay=False)
+
     def test_unknown_goal_requires_observed_frontier(self):
         grid = ScanMap()
         pose = np.array([2., 2., .2])
