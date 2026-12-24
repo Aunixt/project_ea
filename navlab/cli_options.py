@@ -2,6 +2,8 @@
 from .methods import load_method
 
 OPTIONS = {
+    "range_m": (float, "Static LiDAR maximum range (m)"),
+    "policy": (str, "Frontier ranking: basic or wide"),
     "steering_accel": (float, "Paired EXACT-MPPI prediction angular acceleration limit (rad/s^2)"),
     "cruise_fraction": (float, "Fraction of paired EXACT-MPPI proposals at maximum speed"),
     "paired_margin": (float, "Soft obstacle clearance for paired EXACT-MPPI (m)"),

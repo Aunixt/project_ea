@@ -136,9 +136,10 @@ def run(scene, method, parameters, output, display=False, algorithm_seed=None, *
                 states.append(current)
                 if display and (step % speed == 0 or step == 1199 or robot.collision_flag
                                 or segment_clearance <= 0 or np.linalg.norm(current[:2]-scene.goal[:2]) < .3):
-                    if show_path and path is not None:
+                    if show_path and (path is not None or hasattr(planner, "path")):
                         guide = getattr(planner, "path", path)
-                        env.draw_trajectory(np.asarray(guide).T, "b--", refresh=True)
+                        if guide is not None and len(guide) >= 2:
+                            env.draw_trajectory(np.asarray(guide).T, "b--", refresh=True)
                     env.render(0.001)
                 if robot.collision_flag or segment_clearance <= 0:
                     reason = "collision"

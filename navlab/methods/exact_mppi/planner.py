@@ -18,15 +18,19 @@ class ExactMPPI:
     def __init__(self, model, lidar, path, seed):
         self.model = model
         self.lidar = lidar
+        self.seed = seed
+        self.no_safe_steps = 0
+        self.reuse_stationary_failure = False
+        self.cached_failure_steps = 0
+        self.set_path(path)
+
+    def set_path(self, path):
+        """Update only the guide. Keep the optimizer, its history and RNG alive."""
         self.poses = route_poses(path, spacing=0.08)
         self.goal = self.poses[-1]
         self.padded = np.vstack((self.poses, np.repeat(self.poses[-1:], self.plan_size - 1, axis=0)))
         self.index = 0
-        self.seed = seed
-        self.no_safe_steps = 0
-        self.reuse_stationary_failure = False
         self.stationary_failure_pose = None
-        self.cached_failure_steps = 0
 
     def _optimizer_reset_to_zero(self):
         optimizer = self.model.optimizer_
@@ -50,7 +54,10 @@ class ExactMPPI:
     def decide(self, state, previous, observation=None):
         if observation is not None and observation.obstacles:
             raise ValueError("EXACT-MPPI here only supports static obstacles")
+        return self.command_from_points(state, previous, self.lidar.points(state))
 
+    def command_from_points(self, state, previous, points):
+        """Use a single externally supplied scan, in world coordinates."""
         stationary = self.reuse_stationary_failure and not np.any(previous)
         index_before = self.index
         if stationary and np.array_equal(state, self.stationary_failure_pose):
@@ -69,7 +76,6 @@ class ExactMPPI:
         plan[:, 2] = wrap(plan[:, 2] - state[2])
         goal[:2] = (goal[:2] - state[:2]) @ rotation
         goal[2] = wrap(goal[2] - state[2])
-        points = self.lidar.points(state)
         local_points = None if points is None else (points.T - state[:2]) @ rotation
         command = np.asarray(self.model.computeVelocityCommands(
             np.zeros(3), np.array([previous[0], 0., previous[1]]), plan, goal, local_points,
@@ -86,9 +92,16 @@ class ExactMPPI:
 
 
 def build(scene, parameters, seed, *, shared_path=None):
-    if scene.kind not in ("random", "u_shape", "narrow"):
+    if scene.kind not in ("random", "u_shape", "narrow", "slalom", "trap", "detour"):
         raise PlanningFailure("EXACT-MPPI here only supports static obstacles")
     path = reference_path(scene, parameters.guidance, seed, shared_path)
+    lidar = StaticLidar(scene.rectangles, parameters.beams, parameters.range_m)
+    planner = make_controller(parameters, seed, path, lidar)
+    return planner, path if parameters.guidance != "direct" else None
+
+
+def make_controller(parameters, seed, path, lidar=None):
+    """Build the local optimizer independently of map geometry or global search."""
     template = Path(backend.__file__).resolve().parents[1] / "example/map3_tshape/planner.yaml"
     if not template.is_file():
         raise FileNotFoundError("Install the EXACT-MPPI checkout's EXACT_MPPI_core in editable mode")
@@ -136,7 +149,6 @@ def build(scene, parameters, seed, *, shared_path=None):
         angles = np.arange(16) * (2 * np.pi / 16)
         vertices = RADIUS / np.cos(np.pi / 16) * np.column_stack([np.cos(angles), np.sin(angles)])
         model.setPolygonFootprint([vertices])
-    lidar = StaticLidar(scene.rectangles, parameters.beams, parameters.range_m)
     planner = ExactMPPI(model, lidar, path, seed)
     planner.reuse_stationary_failure = parameters.reuse_stationary_failure and parameters.guidance == "direct"
-    return planner, path if parameters.guidance != "direct" else None
+    return planner
