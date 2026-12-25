@@ -127,6 +127,11 @@ class FrontierSearch:
         self.steady = policy == "steady"
         self.queries = self.iterations = self.failures = 0
 
+    def connect(self, start, end, space, preferred, stats, sample):
+        """Search hook shared by the RRT and A* frontier planners."""
+        return connect_in_space(start, end, self.params, self.rng, space,
+                                preferred, stats=stats, sample_free=sample)
+
     def plan(self, grid, start, avoid=(), heading=None):
         cell = grid.cell
         distances = grid.distances()
@@ -161,8 +166,7 @@ class FrontierSearch:
                 self.queries += 1
                 stats = SearchStats()
                 try:
-                    path = connect_in_space(start, end, self.params, self.rng, space,
-                                            preferred, stats=stats, sample_free=sample)
+                    path = self.connect(start, end, space, preferred, stats, sample)
                 except PlanningFailure:
                     self.failures += 1
                 else:

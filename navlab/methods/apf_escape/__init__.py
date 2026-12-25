@@ -41,6 +41,10 @@ class WallAPF(RecoveringAPF):
             self.obstacles = unary_union([box(*b) for b in self.bounds])
             inflated = self.obstacles.buffer(RADIUS + self.p.stand_off)
             self.rings = [part.exterior for part in getattr(inflated, "geoms", [inflated])]
+        self.select_side(q, heading)
+
+    def select_side(self, q, heading):
+        """Choose a direction on the available contour, from a map or a scan."""
         here = Point(q)
         self.ring = min(self.rings, key=here.distance)
         s = self.ring.project(here)

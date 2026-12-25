@@ -80,6 +80,9 @@ class Explorer:
         self.search_ms.append((perf_counter()-mapped)*1000)
         self.history.append(state.copy())
         self.tick += 1
+        return self._drive(state, previous, points)
+
+    def _drive(self, state, previous, points):
         if self.route is None:
             return limit_command(np.zeros(2), previous)
         return self.controller.command_from_points(state, previous, points)
