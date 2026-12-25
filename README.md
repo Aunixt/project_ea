@@ -2,6 +2,8 @@
 
 > [四人协作指南](CONTRIBUTING.md)  |  `run.py compare --methods dwa astar_dwa --output results/runs/check01`
 
+> [统一点云下的 A*、RRT-Connect 与 DWA、EXACT-MPPI、APF](results/cross_20261225/README.md) 使用组员最终版控制器、累积栅格与边界探索。包含主实验、参数对照、压力图和[离线双车回放](results/cross_20261225/REPRODUCE.md)。单图入口为 `python run.py demo --method lidar_cross --route-search astar --local-control dwa --scene random --seed 42002 --algorithm-seed 17 --output results/runs/scan-demo`。
+
 > [NeuPAN 与 EXACT-MPPI 的复现说明和实验归档](results/point_cloud/README.md) 包含 30 图共享路径对照、U 形直线参考消融和 720 回合多种子验证。用 Python 3.12 执行 `python -m experiments.verify_point_cloud` 可离线核验结果。两种方法为可选静态插件。
 
 > [只用激光点云的 RRT-Connect 与 EXACT-MPPI](results/frontier_20261224/README.md) 实现累积栅格建图和边界探索。答辩原 10 张随机图、3 个算法种子均通过，平均比全图方案多用 0.33 s。含盲巷、交错门、隐藏出口、缩短激光量程的压力测试与[离线回放命令](results/frontier_20261224/REPRODUCE.md)。

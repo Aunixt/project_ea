@@ -22,8 +22,14 @@ def measure(source, out, dest):
         for r in table(root/"episodes.csv"):
             if r["seed"] == "42000" and r["planner"] != "none" and r["control"] != "virtual":
                 jobs.append((root, r))
-    if len(jobs) != 24:
-        raise ValueError("Expected 8 methods on each of three maps")
+    if len(jobs) != 30:
+        raise ValueError("Expected 10 methods on each of three maps")
+    # This secondary measurement targets warm control latency. Compile the
+    # optional JAX backend once, outside all measured episodes. Keep the
+    # original initialization and decision budgets active on every repeat.
+    from navlab.methods.lidar_cross import Parameters, build
+    driver, _ = build(fixture("random", 42000), Parameters(local_control="mppi"), 17)
+    driver.prepare_backend()
     # Interleave the different algorithms, rotating the first one per map.
     series, samples = [], {}
     for i, kind in enumerate(("random", "u_shape", "narrow")):
@@ -33,6 +39,9 @@ def measure(source, out, dest):
             scene = fixture(kind, 42000)
             current = trial(scene, r["configuration"], 17, out, 6., "wide",
                             old["dwa_horizon"], old["dwa_path_weight"], old["apf_profile"])
+            if current["failure_reason"] != r["failure_reason"]:
+                raise ValueError((current["trace_id"], current["failure_reason"],
+                                  current["global_planning_ms"], current["decision_max_ms"]))
             if current["trace_id"] != r["trace_id"] or json.loads(current["parameters_json"]) != old:
                 raise ValueError("Changed method parameters")
             filename = r["trace_id"]+".npz"
