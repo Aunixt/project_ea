@@ -12,8 +12,11 @@ from ..dwa.planner import DWA, Parameters as DWAParameters
 class ScanDWA(DWA):
     """Retain the course velocity grid, rollouts, braking bound, and scores."""
 
-    def __init__(self, goal):
-        super().__init__(SimpleNamespace(goal=goal), DWAParameters())
+    def __init__(self, goal, parameters=None):
+        options = parameters or DWAParameters()
+        # A guided controller acquires its first route after the first scan.
+        initial = np.asarray([goal]) if options.path_weight else None
+        super().__init__(SimpleNamespace(goal=goal), options, initial)
         self.index = 0
         self.tree = None
         self.counts = []

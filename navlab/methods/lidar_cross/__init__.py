@@ -13,6 +13,8 @@ from .local import ScanDWA, DWAParameters
 class Parameters(Exploration):
     route_search: str = "astar"
     local_control: str = "dwa"
+    dwa_horizon: float = 3.
+    dwa_path_weight: float = 0.
 
     def __post_init__(self):
         super().__post_init__()
@@ -20,13 +22,21 @@ class Parameters(Exploration):
                      rrt=("dwa", "mppi", "apf"))
         if self.local_control not in valid.get(self.route_search, ()):
             raise ValueError("Invalid planner / local controller combination")
+        if self.local_control != "dwa" and (self.dwa_horizon != 3. or self.dwa_path_weight):
+            raise ValueError("DWA overrides require DWA control")
+        if self.route_search == "none" and self.dwa_path_weight:
+            raise ValueError("Path penalty requires a guide")
+        self.dwa()
+
+    def dwa(self):
+        return DWAParameters(horizon=self.dwa_horizon, path_weight=self.dwa_path_weight)
 
     def dict(self):
         if self.local_control == "mppi":
             config = self.local().dict()
             config["guidance"] = self.route_search
         elif self.local_control == "dwa":
-            config = DWAParameters().dict()
+            config = self.dwa().dict()
         else:
             from .forces import force_parameters
             config = asdict(force_parameters(self.local_control))
@@ -90,7 +100,7 @@ def build(scene, parameters, seed):
     sensor = StaticLidar(scene.rectangles, parameters.beams, parameters.range_m)
     goal = np.asarray(scene.goal[:2], float)
     if parameters.local_control == "dwa":
-        local = ScanDWA(goal)
+        local = ScanDWA(goal, parameters.dwa())
     elif parameters.local_control == "mppi":
         from ..exact_mppi.planner import make_controller
         local = make_controller(parameters.local(), seed, np.asarray([scene.start[:2]]))
@@ -101,4 +111,7 @@ def build(scene, parameters, seed):
 
 
 def trace_tag(parameters, seed):
-    return f"{parameters.route_search}_{parameters.local_control}_{parameters.policy}_s{seed}"
+    suffix = ""
+    if parameters.dwa_path_weight or parameters.dwa_horizon != 3.:
+        suffix = f"_h{parameters.dwa_horizon:g}_w{parameters.dwa_path_weight:g}"
+    return f"{parameters.route_search}_{parameters.local_control}_{parameters.policy}_s{seed}{suffix}"

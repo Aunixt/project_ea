@@ -44,14 +44,16 @@ def manifest(args, maps):
                                                    "MKL_NUM_THREADS", "JAX_PLATFORMS"]},
                 versions={k: metadata.version(k) for k in ["ir-sim", "numpy", "scipy", "shapely", "jax"]
                           if k != "jax" or any(m.endswith("_mppi") for m in args.methods)},
-                range_m=args.range_m, policy=args.policy,
+                range_m=args.range_m, policy=args.policy, dwa_horizon=args.dwa_horizon,
+                dwa_path_weight=args.dwa_path_weight,
                 sources={p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
                          for p in files})
 
 
-def trial(scene, name, seed, root, radius, policy):
+def trial(scene, name, seed, root, radius, policy, horizon=3., weight=0.):
     planner, local = name.split("_")
-    parameters = Parameters(route_search=planner, local_control=local, range_m=radius, policy=policy)
+    parameters = Parameters(route_search=planner, local_control=local, range_m=radius,
+                            policy=policy, dwa_horizon=horizon, dwa_path_weight=weight)
     row = run(scene, "lidar_cross", parameters, root, algorithm_seed=seed)
     with np.load(root/(row["trace_id"]+".npz")) as z:
         t = z["decision_ms"]
@@ -75,6 +77,8 @@ def main():
     p.add_argument("--methods", nargs="+", choices=METHODS, default=list(CROSS))
     p.add_argument("--seeds", nargs="+", type=int, default=[17])
     p.add_argument("--range-m", type=float, default=6.)
+    p.add_argument("--dwa-horizon", type=float, default=3.)
+    p.add_argument("--dwa-path-weight", type=float, default=0.)
     p.add_argument("--policy", choices=("basic", "wide", "lookahead", "steady"), default="wide")
     args = p.parse_args()
     if args.count < 1 or any(len(x) != len(set(x)) for x in (args.seeds, args.methods)):
@@ -90,7 +94,8 @@ def main():
             scene = fixture(kind, index)
             offset = (k+i) % len(args.methods)
             for name in args.methods[offset:]+args.methods[:offset]:
-                row = trial(scene, name, seed, args.out/"traces", args.range_m, args.policy)
+                row = trial(scene, name, seed, args.out/"traces", args.range_m, args.policy,
+                            args.dwa_horizon, args.dwa_path_weight)
                 rows.append(row)
                 write_csv(rows, args.out/"episodes.csv")
                 print(f"{len(rows)}/{total} {scene.name} {name} s{seed} {row['failure_reason'] or 'ok'} "
