@@ -130,7 +130,8 @@ class FrontierSearch:
     def connect(self, start, end, space, preferred, stats, sample):
         """Search hook shared by the RRT and A* frontier planners."""
         return connect_in_space(start, end, self.params, self.rng, space,
-                                preferred, stats=stats, sample_free=sample)
+                                preferred, stats=stats, sample_free=sample,
+                                validate_shortcut=True)
 
     def plan(self, grid, start, avoid=(), heading=None):
         cell = grid.cell

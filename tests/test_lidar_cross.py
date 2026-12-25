@@ -53,6 +53,21 @@ class CrossTests(unittest.TestCase):
         self.assertFalse(partial.terminal)
         self.assertLess(partial.points[:, 0].max(), 9.5)
 
+    def test_rrt_rechecks_shortcut_residual_sides(self):
+        from navlab.methods.frontier_mppi.search import FrontierSearch
+        grid = ScanMap()
+        grid.cells[:] = FREE
+        grid.cells[95:105, :115] = HIT
+        start, goal = np.array([5., 10.]), np.array([15., 10.])
+        search = FrontierSearch(goal, 17, 360, "wide")
+        bad = np.array([start, [10., 10.], goal])
+        with patch("navlab.methods.rrt_connect.planner._shortcut", return_value=bad) as trim:
+            route = search.plan(grid, start)
+        trim.assert_called()
+        self.assertTrue(route.terminal)
+        safe = GridSpace(grid.distances(), grid.cell)
+        self.assertTrue(all(safe.clear(a, b) for a, b in zip(route.points, route.points[1:])))
+
     def test_dwa_braking_and_visibility_use_the_scan(self):
         controller = ScanDWA([10., 6.])
         pose = np.array([5., 6., 0.])

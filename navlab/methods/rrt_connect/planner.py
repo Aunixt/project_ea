@@ -135,7 +135,8 @@ def rrt_connect(scene, parameters=None, seed=None, *, adaptive=False, feedback=T
 
 
 def connect_in_space(start, goal, p, rng, space, preferred, *, adaptive=False,
-                     feedback=True, guided=False, stats=None, sample_free=None):
+                     feedback=True, guided=False, stats=None, sample_free=None,
+                     validate_shortcut=False):
     """Shared tree expansion and shortcutting with caller-supplied edge checks.
 
     Map-based passage detection requires rectangle geometry. Grid callers set
@@ -257,5 +258,14 @@ def connect_in_space(start, goal, p, rng, space, preferred, *, adaptive=False,
                 route = active.branch(index) + other.branch(opposite)[-2::-1]
                 if active is trees[1]:
                     route.reverse()
-                return _shortcut(route, preferred.clear)
+                trimmed = _shortcut(route, preferred.clear)
+                if validate_shortcut:
+                    # A shorter subsegment changes the sample locations on an
+                    # otherwise unchanged grid edge. Recheck the whole polyline,
+                    # including residual sides, in its execution direction.
+                    for candidate in (trimmed, np.asarray(route)):
+                        if all(space.clear(a, b) for a, b in zip(candidate, candidate[1:])):
+                            return candidate
+                    raise PlanningFailure("Postprocessed route violates the grid mask")
+                return trimmed
     raise PlanningFailure(f"RRT-Connect exhausted {p.max_iterations} iterations")
