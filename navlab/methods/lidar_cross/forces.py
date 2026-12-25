@@ -14,7 +14,9 @@ from ..apf_escape import WallAPF, Parameters as Wall
 from ..apf_virtual import Parameters as Virtual
 
 
-def force_parameters(name):
+def force_parameters(name, profile="base"):
+    if name == "apf" and profile == "slow":
+        return Basic(k_rep=.30)
     return {"wall": Wall, "virtual": Virtual, "apf": Basic}[name]()
 
 
@@ -63,7 +65,9 @@ class CloudForce:
 
 class ScanAPF(CloudForce, APF):
     def __init__(self, goal, config):
-        super().__init__(SimpleNamespace(goal=goal, rectangles=()), force_parameters(config.local_control))
+        super().__init__(SimpleNamespace(goal=goal, rectangles=()),
+                         force_parameters(config.local_control, config.apf_profile))
+        self.slow = config.apf_profile == "slow"
         self.beams = config.beams
         self.targets, self.modes = [], []
         self.index = 0
@@ -118,7 +122,12 @@ class ScanAPF(CloudForce, APF):
             strength = min(8.5, math.dist(state[:2], self.goal))
             attraction = state[:2] + delta * (strength / max(np.linalg.norm(delta), .01))
         force = self.force(state[:2], attraction, rep) if gap > 0 else (0., 0.)
-        return velocity(force, state[2], previous, self.p)
+        v, w = velocity(force, state[2], previous, self.p)
+        if self.slow:
+            # Limit approach speed while preserving the actuator braking limit.
+            # A small positive cap still allows progress through tight gaps.
+            v = min(v, max(previous[0]-.15, .12, 2.*(gap-.10)))
+        return v, w
 
 
 class ScanWall(CloudForce, WallAPF):

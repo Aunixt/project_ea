@@ -108,6 +108,17 @@ class CrossTests(unittest.TestCase):
                 self.assertFalse(driver.agent.events)
 
     def test_bad_combinations_and_dynamic_inputs(self):
+        with self.assertRaises(ValueError):
+            Parameters(route_search="none", local_control="apf", apf_profile="slow")
+        params = Parameters(local_control="apf", apf_profile="slow")
+        self.assertAlmostEqual(params.dict()["controller"]["k_rep"], .30)
+        driver, _ = build(generate("random", 42000), params, 17)
+        ctrl = driver.agent.controller
+        ctrl.set_path(np.array([[5., 5.], [9., 5.]]))
+        for previous in (.5, 1.):
+            speed, _ = ctrl.command_from_points(np.array([5., 5., 0.]), (previous, 0.),
+                                                np.array([[5.], [5.58]]))
+            self.assertAlmostEqual(speed, max(.56, previous-.15))
         for planner, control in [("none", "mppi"), ("rrt", "wall"), ("unknown", "dwa")]:
             with self.assertRaises(ValueError):
                 Parameters(route_search=planner, local_control=control)

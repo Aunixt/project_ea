@@ -15,6 +15,7 @@ class Parameters(Exploration):
     local_control: str = "dwa"
     dwa_horizon: float = 3.
     dwa_path_weight: float = 0.
+    apf_profile: str = "base"
 
     def __post_init__(self):
         super().__post_init__()
@@ -26,6 +27,10 @@ class Parameters(Exploration):
             raise ValueError("DWA overrides require DWA control")
         if self.route_search == "none" and self.dwa_path_weight:
             raise ValueError("Path penalty requires a guide")
+        if self.apf_profile not in ("base", "slow") or (
+                self.apf_profile == "slow" and
+                (self.route_search == "none" or self.local_control != "apf")):
+            raise ValueError("The slow APF profile needs continuous route guidance")
         self.dwa()
 
     def dwa(self):
@@ -39,7 +44,9 @@ class Parameters(Exploration):
             config = self.dwa().dict()
         else:
             from .forces import force_parameters
-            config = asdict(force_parameters(self.local_control))
+            config = asdict(force_parameters(self.local_control, self.apf_profile))
+            if self.apf_profile == "slow":
+                config.update(slow_gap_m=.1, slow_gain=2., slow_min_speed=.12)
             if self.route_search != "none":
                 config.update(guide_force_cap_m=8.5, lookahead_samples=44)
             if self.local_control == "wall":
@@ -114,4 +121,6 @@ def trace_tag(parameters, seed):
     suffix = ""
     if parameters.dwa_path_weight or parameters.dwa_horizon != 3.:
         suffix = f"_h{parameters.dwa_horizon:g}_w{parameters.dwa_path_weight:g}"
+    if parameters.apf_profile != "base":
+        suffix = "_"+parameters.apf_profile
     return f"{parameters.route_search}_{parameters.local_control}_{parameters.policy}_s{seed}{suffix}"

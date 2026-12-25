@@ -1,5 +1,6 @@
 """Offline audit of execution limits, observed routes and common initial conditions."""
 import argparse
+from contextlib import ExitStack
 import io
 import json
 from pathlib import Path
@@ -11,13 +12,14 @@ from .frontier_audit import check_motion, check_routes, require
 from .frontier_report import table, save
 
 
-def check_previous(previous, scene, row, trace):
+def check_previous(previous, row, trace):
     """Compare to a previously published RRT + MPPI point-cloud baseline."""
     if previous is None or row["configuration"] != "rrt_mppi":
         return 0
     stem = f"{row['scene']}_{row['seed']}__frontier_mppi__s{row['algorithm_seed']}.npz"
-    folder = Path(previous.filename).stem + "/wide/"
-    with np.load(io.BytesIO(previous.read(folder+stem))) as z:
+    archive = previous[stem]
+    folder = Path(archive.filename).stem + "/wide/"
+    with np.load(io.BytesIO(archive.read(folder+stem))) as z:
         for key in ("states", "actions", "applied", "first_hit", "first_seen", "route_ticks"):
             np.testing.assert_array_equal(trace[key], z[key], err_msg=row["trace_id"])
     return 1
@@ -67,7 +69,7 @@ def audit(root, replay=True, previous=None):
                 # for a given solver. Closed-loop trajectories then diverge.
                 np.testing.assert_array_equal(initial.setdefault((*key[:3], planner), path), path)
                 first = json.dumps(path.tolist(), separators=(",", ":"))
-            matched = check_previous(previous, scene, r, z)
+            matched = check_previous(previous, r, z)
             results.append(dict(trace_id=r["trace_id"], continuous_gap_m=gap, route_count=routes,
                                 edges=edges, scan_replay_steps=len(times) if replay else 0,
                                 start_guide=first, previous_match=matched,
@@ -87,11 +89,21 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("roots", type=Path, nargs="+")
     cli.add_argument("--quick", action="store_true", help="Use saved observations without reconstructing rays")
-    cli.add_argument("--previous", type=Path, help="Prior archive for the same maps and seeds")
+    cli.add_argument("--previous", type=Path, help="Prior archive or frontier raw directory")
     args = cli.parse_args()
-    for root in args.roots:
+    with ExitStack() as stack:
+        previous = None
         if args.previous:
-            with ZipFile(args.previous) as archive:
-                audit(root, not args.quick, archive)
-        else:
-            audit(root, not args.quick)
+            previous = {}
+            files = [args.previous] if args.previous.is_file() else [
+                args.previous/f"lidar_{k}.zip"
+                for k in ("original", "holdout", "u", "narrow", "stress", "forks")]
+            for path in files:
+                archive = stack.enter_context(ZipFile(path))
+                for member in archive.namelist():
+                    if member.startswith(path.stem+"/wide/") and member.endswith(".npz"):
+                        name = Path(member).name
+                        require(name not in previous, f"ambiguous baseline {name}")
+                        previous[name] = archive
+        for root in args.roots:
+            audit(root, not args.quick, previous)
