@@ -110,7 +110,14 @@ class ScanAPF(CloudForce, APF):
         self.targets.append(target)
         self.modes.append("guide" if self.poses is not None else "apf")
         rep, gap = self.repulsion(state[:2])
-        force = self.force(state[:2], target, rep) if gap > 0 else (0., 0.)
+        attraction = target
+        if self.poses is not None:
+            # The near waypoint sets direction. Preserve goal-scale attraction
+            # at jambs, where shortening the vector can create a false minimum.
+            delta = np.asarray(target) - state[:2]
+            strength = min(8.5, math.dist(state[:2], self.goal))
+            attraction = state[:2] + delta * (strength / max(np.linalg.norm(delta), .01))
+        force = self.force(state[:2], attraction, rep) if gap > 0 else (0., 0.)
         return velocity(force, state[2], previous, self.p)
 
 
@@ -135,6 +142,11 @@ class ScanWall(CloudForce, WallAPF):
     def start(self, q, heading, gap):
         if self.refresh(q):
             self.select_side(q, heading)
+
+    def completed_loop(self, q):
+        # The contour in a scan shrinks as the wall becomes occluded. Its
+        # perimeter is not the distance to circumnavigate the entire obstacle.
+        return self.travel > 4. and math.dist(q, self.hit) < .35
 
     def command_from_points(self, state, previous, points):
         self.scan(state, points)

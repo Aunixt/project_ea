@@ -63,6 +63,9 @@ class WallAPF(RecoveringAPF):
     def ahead(self, s, sign, length):
         return self.ring.interpolate((s+sign*length) % self.ring.length).coords[0]
 
+    def completed_loop(self, q):
+        return self.travel > self.ring.length + 1.0
+
     def recover(self, q, heading, previous, rep):
         self.travel += dist(q, self.last)
         self.last = q
@@ -74,7 +77,7 @@ class WallAPF(RecoveringAPF):
                  distance < dist(self.hit, self.goal)-p.leave_progress and
                  self.clear(q, ray, 0.12))
         self.leave = self.leave+1 if leave else 0
-        if self.leave >= p.leave_frames or self.travel > self.ring.length + 1.0:
+        if self.leave >= p.leave_frames or self.completed_loop(q):
             self.resume()
             return None
         s = self.ring.project(Point(q))

@@ -30,6 +30,10 @@ class Parameters(Exploration):
         else:
             from .forces import force_parameters
             config = asdict(force_parameters(self.local_control))
+            if self.route_search != "none":
+                config.update(guide_force_cap_m=8.5, lookahead_samples=44)
+            if self.local_control == "wall":
+                config.update(loop_min_travel_m=4., loop_return_m=.35)
         return {**asdict(self), "controller": config}
 
 
