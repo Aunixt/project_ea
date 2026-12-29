@@ -46,7 +46,7 @@ $py = '.\.venv\Scripts\python.exe'
 | `dynamic` | 横穿 `crossing`、迎面 `head_on`、追赶 `overtaking` | 每类 3000–3004 |
 | `doors` | 堵门等待、绕行、重开与封闭 | 每类 9100–9104 |
 
-单次演示默认写到 `results/demo/`，同名轨迹会更新。指定 `--output` 可另存到新目录。`results/` 和 `output/` 默认不提交。
+单次演示默认写到 `results/demo/`，同名轨迹会更新。指定 `--output` 可另存到新目录。临时结果保存在 `results/`，正式课程材料位于 `output/course_final/`。
 
 ## 正式 920 回合评测与报告生成
 
@@ -56,12 +56,15 @@ $py = '.\.venv\Scripts\python.exe'
 python course_run.py
 python course_audit.py
 python course_report.py plots
-python course_report.py report
+python -m pip install reportlab==5.1.1 imageio==2.38.2 imageio-ffmpeg==0.8.2
+python course_pdf.py
 python course_video.py
 python course_report.py pack
 ```
 
-主要交付物位置：
+[提交版 PDF](output/course_final/项目研究报告.pdf) · [可编辑正文](output/course_final/报告正文.md) · [复现说明](output/course_final/README.md) · [验收清单](output/course_final/课程要求完成情况.md)
+
+可直接复核已有轨迹，无需再训练或重跑点云方法。重新采集数据请另建空目录，避免混用冻结记录。自动报告命令 `python course_report.py report` 只在 `tmp/course/` 生成初稿，PDF 以手工整理的正文为准。打包命令输出 `output/course_final.zip`。
 
 - `output/course_final/项目研究报告.md`：完整研究报告（含四方向专项消融汇总附录 A）
 - `output/course_final/演示视频.mp4`：1080p 高清演示视频（约 2 分 43 秒，由 `course_video.py` 从已审计轨迹渲染）

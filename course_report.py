@@ -1,6 +1,6 @@
 """Create the Chinese report and course handoff from the verified ledger."""
 from course_figures import *
-import shutil,zipfile,re,subprocess
+import shutil,zipfile,re
 def table(cols,rows):
     return '\n| '+' | '.join(cols.split('/'))+' |\n|'+ '|'.join(['---']*len(cols.split('/')))+'|\n'+''.join('| '+' | '.join(map(str,r))+' |\n' for r in rows)+'\n'
 def pair(rows,m1,m2,kinds=K,random=True):
@@ -212,7 +212,7 @@ NeuPAN 的 9 次超预算源于其自身在当前 CPU 上的优化开销较高�
 
 ### 13.3 对课程的建议
 
-（待补充）
+建议统一控制周期和计算预算的报告方式，同时提供门宽分级的公共测试图。
 
 ## 14　来源、参考文献与成员贡献
 
@@ -245,16 +245,16 @@ NeuPAN 的 9 次超预算源于其自身在当前 CPU 上的优化开销较高�
 
 ### 14.3 个人贡献、协作复核与 AI 使用说明
 
-| 成员 | 学号 | 负责方向 | 核心代码与文档文件 | 承担的实验与分析成果 | 协作与复核情况 |
-|---|---|---|---|---|---|
-| 蒋锦豪 | ____ | DWA 模块 | §navlab/methods/dwa/§、§astar_dwa/§、§DWA§ 分支脚本 | DWA 预测/制动检查/A* 引导、窄门权重实验、预测时域与偏离代价分析（附录 A.1） | 分支自测与验证后合入主线，参与口径核对 |
-| 石禾言 | ____ | APF 模块 | §navlab/methods/apf/§、§apf_escape/§、§apf_virtual/§、§APF§ 分支脚本 | APF 复现、停滞检测、沿墙与虚拟目标脱困、50 张随机图测试与碰撞回放（附录 A.2） | 分支自测与碰撞复核后合入主线，参与失败分析 |
-| 肖健 | ____ | 点云导航模块 | §navlab/methods/neupan/§、§exact_mppi/§、§_lidar.py§、§_point_cloud.py§、§robot.patch§、§circle.patch§、§POINT_CLOUD.md§ | NeuPAN 圆形适配与 DUNE 权重、EXACT-MPPI 优化、CPU/GPU 延迟及 1 m/s 同速对照（附录 A.4） | 完成点云验证后合入主线，核对共享路径公平性 |
-| 徐贤天 | ____ | 整体架构、RRT 与动态避障 | §navlab/environment/§、§navlab/evaluation/§、§navlab/methods/rrt_*§、§run.py§、§course_*.py§、§course_methods.md§ | 项目重构与分支合并、双向 RRT 与窄门引导、动态预测与堵门重规划、偏置窄门与缓存消融（附录 A.3）、920 回合评测与报告整合 | 统一接口规范、组织合并复核与全量 Shapely 审计 |
+| 成员 | 负责方向 | 核心代码与文档文件 | 承担的实验与分析成果 | 协作与复核情况 |
+|---|---|---|---|---|
+| 蒋锦豪 | DWA 模块 | §navlab/methods/dwa/§、§astar_dwa/§、§DWA§ 分支脚本 | DWA 预测/制动检查/A* 引导、窄门权重实验、预测时域与偏离代价分析（附录 A.1） | 分支自测与验证后合入主线，参与口径核对 |
+| 石禾言 | APF 模块 | §navlab/methods/apf/§、§apf_escape/§、§apf_virtual/§、§APF§ 分支脚本 | APF 复现、停滞检测、沿墙与虚拟目标脱困、50 张随机图测试与碰撞回放（附录 A.2） | 分支自测与碰撞复核后合入主线，参与失败分析 |
+| 肖健 | 点云导航模块 | §navlab/methods/neupan/§、§exact_mppi/§、§_lidar.py§、§_point_cloud.py§、§robot.patch§、§circle.patch§、§POINT_CLOUD.md§ | NeuPAN 圆形适配与 DUNE 权重、EXACT-MPPI 优化、CPU/GPU 延迟及 1 m/s 同速对照（附录 A.4） | 完成点云验证后合入主线，核对共享路径公平性 |
+| 徐贤天 | 整体架构、RRT 与动态避障 | §navlab/environment/§、§navlab/evaluation/§、§navlab/methods/rrt_*§、§run.py§、§course_*.py§、§course_methods.md§ | 项目重构与分支合并、双向 RRT 与窄门引导、动态预测与堵门重规划、偏置窄门与缓存消融（附录 A.3）、920 回合评测与报告整合 | 统一接口规范、组织合并复核与全量 Shapely 审计 |
 
 **协作与复核**：统一接口后由各成员在功能分支完成实现、测试与专项消融，经复核合入主线 §d036511§，再冻结运行 920 回合正式实验并做独立几何审计。
 
-**AI 辅助范围**：代码整合、实验脚本、数据复核、作图及报告初稿整理阶段使用了 AI 辅助。提交前请四位成员分别核对自己负责的源码、数据与结论，并补全学号。
+**AI 辅助范围**：代码整合、实验脚本、数据复核、作图及报告初稿整理阶段使用了 AI 辅助。提交前请四位成员分别核对自己负责的源码、数据与结论。
 
 ## 附录 A　各方向专项消融与压力测试汇总
 
@@ -352,7 +352,8 @@ NeuPAN 的 9 次超预算源于其自身在当前 CPU 上的优化开销较高�
 - [原始轨迹与场景](原始轨迹与场景.zip)（回合编号对应四位数字目录）
 - [实验结果汇总](实验结果汇总.xlsx)与[课程要求完成情况](课程要求完成情况.md)
 """
-    (root/'项目研究报告.md').write_text(s.replace('§',chr(96)),encoding='utf8')
+    # Keep the team's manually revised long report intact on regeneration.
+    (Path('tmp/course')/'报告自动初稿.md').write_text(s.replace('§',chr(96)),encoding='utf8')
 
 def detailed_pairs(rows):
     result=[]
@@ -369,6 +370,7 @@ def detailed_pairs(rows):
     emit(data/'paired.csv',result)
 def snapshot(rows):
     s=summarize(rows)
+    Path('tmp/course').mkdir(parents=True,exist_ok=True)
     (Path('tmp/course')/'book.json').write_text(json.dumps(dict(rows=rows,summary=s),ensure_ascii=False,allow_nan=False),encoding='utf8')
     for r in s:
         if r['scene']=='总计' or r['group']=='动态':
@@ -376,17 +378,35 @@ def snapshot(rows):
 def pack():
     folder=root/'reproduction'
     folder.mkdir(exist_ok=True,parents=True)
-    for name in ['course_run.py','course_audit.py','course_report.py','course_figures.py','course_methods.md','POINT_CLOUD.md','SOURCES.md','tmp/course/workbook.mjs','tmp/course/preflight.log','tmp/course/progress.log']:
+    for name in ['course_run.py','course_audit.py','course_report.py','course_figures.py','course_video.py','course_pdf.py','course_methods.md','POINT_CLOUD.md','SOURCES.md']:
         shutil.copyfile(name,folder/Path(name).name)
-    with zipfile.ZipFile(folder/'source.zip','w',compression=zipfile.ZIP_DEFLATED) as z:
-        for p in subprocess.check_output(['git','ls-tree','-r','--name-only','d036511']).decode().splitlines():
-            if p and Path(p).is_file():z.write(p)
-    with zipfile.ZipFile(root/'原始轨迹与场景.zip','w',compression=zipfile.ZIP_DEFLATED,compresslevel=4) as z:
-        for p in sorted(raw.rglob('*')):
-            if p.is_file():z.write(p,p.relative_to(raw))
-    with zipfile.ZipFile(root/'原始轨迹与场景.zip') as z:
-        assert z.testzip() is None and sum(n.endswith('/row.json') for n in z.namelist())==920
-        assert sum(n.endswith('.npz') and '/' in n for n in z.namelist())==920
+    # The logs, workbook generator and source snapshot belong to the frozen run.
+    # Never replace them with files from a newer working tree.
+    for name in ['workbook.mjs','preflight.log','progress.log','source.zip']:
+        if not (folder/name).is_file():
+            raise FileNotFoundError(folder/name)
+    with zipfile.ZipFile(folder/'source.zip') as z:
+        assert z.testzip() is None
+        for path,digest in readjson(data/'code.json').items():
+            assert hashlib.sha256(z.read(path.replace(chr(92),'/'))).hexdigest()==digest,path
+    from course_pdf import main as make_pdf
+    make_pdf()
+    archive = root/'原始轨迹与场景.zip'
+    # Validate the frozen archive without replacing it with an incomplete run.
+    with zipfile.ZipFile(archive) as z:
+        names = set(z.namelist())
+        if z.testzip() is not None or sum(n.endswith('/row.json') for n in names) != 920:
+            raise ValueError('Incomplete trajectory archive')
+        for i in range(1,921):
+            name = f'{i:04d}/row.json'
+            row = json.loads(z.read(name))
+            trace_name = f"{i:04d}/{row['trace_id']}.npz"
+            if trace_name not in names or row['job'] != f'{i:04d}':
+                raise ValueError(name)
+        if raw.exists():
+            for name in names:
+                if (raw/name).read_bytes() != z.read(name):
+                    raise ValueError(f'Frozen trajectory differs from local copy: {name}')
     for p in root.glob('*.md'):
         for href in re.findall(r'\]\(([^)]+)\)',p.read_text(encoding='utf8')):
             if '://' not in href:assert (root/href).is_file(),href

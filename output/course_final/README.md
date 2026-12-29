@@ -1,6 +1,6 @@
 # 移动机器人导航实验包
 
-阅读 [项目研究报告](项目研究报告.md)。汇报图片分别提供 PNG 与 SVG，文件名相同。请整包解压后打开 Markdown，保留相对路径。表格中的回合号对应轨迹包内的四位数字目录。
+先读 [项目研究报告 PDF](项目研究报告.pdf)（正文 7 页，贡献与来源另附 1 页）。需要修改时编辑 [正文](报告正文.md)。[长版报告](项目研究报告.md) 提供参数、分场景表、失败分析和分支消融。[验收清单](课程要求完成情况.md) 可定位对应材料。汇报图片分别提供 PNG 与 SVG，文件名相同。请整包解压后打开 Markdown，保留相对路径。表格中的回合号对应轨迹包内的四位数字目录。
 
 ## 阅读数据
 
@@ -16,7 +16,7 @@
 
 使用 Windows 与 Python 3.12。已配置的本机使用 `conda activate ml`。新机器请解压 `reproduction/source.zip` 至空目录，按 POINT_CLOUD.md 中指定提交下载两套上游源码并应用补丁。以 environment.json 中实际版本为准。实跑使用同一个环境，NumPy 2.5.3、SciPy 1.18.1、Torch 2.10.0、JAX 0.12.1，CPU 执行。NeuPAN 上游指定的 SciPy 范围更窄，当前组合只对本组测试范围做过验证。将适配后 NeuPAN 仓库根目录和 EXACT-MPPI 的 EXACT_MPPI_core 目录同时加到 PYTHONPATH。Windows 下若 diffcp 1.1.9 没有二进制包，使用 Ninja 和 MinGW-w64 构建。先通过后端专项测试再开始长实验。
 
-把 reproduction 内的四个 course_*.py 和 course_methods.md 复制至解压后的工程根目录。以同一工程路径执行以下命令。源代码包不含 Git 历史，运行器会记录快照版本标识。
+把 reproduction 内的六个 course_*.py 和 course_methods.md 复制至解压后的工程根目录。以同一工程路径执行以下命令。源代码包不含 Git 历史，运行器会记录快照版本标识。
 
 ```powershell
 conda activate ml
@@ -34,4 +34,17 @@ python course_report.py plots
 
 如只复核本次数据，把本包的 data 目录复制到工程 output/course_final/data，将原始轨迹与场景.zip 解压到 output/course_final/raw，确保路径为 raw/0001/row.json。创建 tmp/course 目录后可跳过长实验，从 course_audit.py 开始。核验包含连续折线、相对运动净距、动作、加速度、积分、耗时、终止状态、任务编号和三方共享路径。
 
-制图依赖 Matplotlib 3.11、微软雅黑字体和 Shapely。course_report.py plots 生成统计、图形与 tmp/course/book.json。运行工作簿生成器需要可导入 @oai/artifact-tool 的 Node 环境，将 workbook.mjs 放在安装该包的目录下，从工程根目录调用。报告是对本次数据的解释，course_report.py report 仅用于重建此版本，新增试验需根据新数据改写分析。包内 SHA256SUMS.txt 记录主要交付文件的校验和。
+制图依赖 Matplotlib 3.11、微软雅黑字体和 Shapely。course_report.py plots 生成统计、图形与 tmp/course/book.json。运行工作簿生成器需要可导入 @oai/artifact-tool 的 Node 环境，将 workbook.mjs 放在安装该包的目录下，从工程根目录调用。报告正文基于冻结的 920 回合数据编写。修改数据后需复核文字与表格。自动生成的长版初稿写入 tmp/course/报告自动初稿.md，保留本包内人工修订的长版。
+
+### 导出 PDF、视频及提交包
+
+将整个 course_final 文件夹放入工程 output/ 下，再把轨迹解压至 raw/。在 Windows 上使用微软雅黑，另安装报告和视频导出依赖。运行下列命令时以工程根目录为当前目录。
+
+```powershell
+python -m pip install reportlab==5.1.1 imageio==2.38.2 imageio-ffmpeg==0.8.2
+python course_pdf.py
+python course_video.py
+python course_report.py pack
+```
+
+已有视频时可跳过视频渲染。打包会复用本次实验的源码快照、工作簿、生成器与运行日志，重新导出 PDF 并生成 SHA256SUMS.txt。要定位失败，可在 data/failures.csv 找到回合号，在原始轨迹压缩包中打开同号目录。
