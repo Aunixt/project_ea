@@ -72,7 +72,7 @@ $py = '.\.venv\Scripts\python.exe'
 & $py run.py verify
 ```
 
-未安装可选点云后端时，对应测试会跳过。
+基础环境可执行 `python run.py verify`。完整单元测试请先在 Python 3.12 下配置 NeuPAN、EXACT-MPPI、Torch 和 JAX。
 
 ## 基线与验证
 
