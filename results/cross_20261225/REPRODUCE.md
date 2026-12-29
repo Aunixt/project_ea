@@ -15,7 +15,7 @@ python -m experiments.verify_cross --deep --workers 3
 
 ## 2. 环境与单图入口
 
-环境沿用[前一版点云实验](../frontier_20261224/REPRODUCE.md)和[EXACT-MPPI 说明](../point_cloud/README.md)。仅跑 DWA 和 APF 可以用基础环境。完整实验需 EXACT-MPPI 上游提交 `fcd3989eecb2f26e113dfe81ec192895301e558e` 和本仓库的圆形车体补丁。已有环境和已打补丁的代码可以跳过第一段。
+环境沿用[前一版点云实验](../frontier_20261224/REPRODUCE.md)和[EXACT-MPPI 说明](../../POINT_CLOUD.md)。仅跑 DWA 和 APF 可以用基础环境。完整实验需 EXACT-MPPI 上游提交 `fcd3989eecb2f26e113dfe81ec192895301e558e` 和本仓库的圆形车体补丁。已有环境和已打补丁的代码可以跳过第一段。
 
 ```powershell
 git -c core.autocrlf=false clone --no-checkout https://github.com/caseypen/EXACT-mppi.git ../EXACT-mppi
@@ -34,7 +34,7 @@ $env:JAX_PLATFORMS = 'cpu'
 $env:OPENBLAS_NUM_THREADS = '1'
 $env:OMP_NUM_THREADS = '1'
 $env:MKL_NUM_THREADS = '1'
-& $py -m unittest discover -s tests -q
+& $py -m unittest discover -s tests -p test_lidar_cross.py -q
 & $py run.py demo --method lidar_cross --route-search astar --local-control dwa --dwa-horizon 1.5 --scene random --seed 42002 --algorithm-seed 17 --output results/runs/one-dwa
 & $py run.py demo --method lidar_cross --route-search rrt --local-control mppi --scene u_shape --seed 42000 --algorithm-seed 17 --output results/runs/one-mppi
 & $py run.py demo --method lidar_cross --route-search rrt --local-control apf --apf-profile slow --scene narrow --seed 42003 --algorithm-seed 17 --output results/runs/one-apf
@@ -80,7 +80,7 @@ $dest = 'results/runs/my-report'
 
 ## 4. 对照组和诊断
 
-已归档的 `reference.csv` 直接来自小组 `experiment/course-final`。若要重新验证这些旧实现，需要本地 Git 对象 `f18e3dc655a9f3bcf7a28392bcd1d01ba80499f8`，缺少时先执行 `git fetch origin experiment/course-final`。本步骤保留组员的全图输入与原算法种子，不和点云批次混计。
+已归档的 `reference.csv` 直接来自小组 `experiment/course-final`。仓库中读取 `f18e3dc` 的轨迹。解压版直接读取 `output/course_final` 下的原始轨迹压缩包，无需 Git。本步骤保留组员的全图输入与原算法种子，不和点云批次混计。
 
 ```powershell
 & $py -m experiments.cross_baseline results/runs/my-known --ids (42000..42009)

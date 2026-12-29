@@ -67,29 +67,24 @@ $py = '.\.venv\Scripts\python.exe'
 
 ## 正式 920 回合评测与报告生成
 
-正式课程实验在 Python 3.12（含点云依赖）下运行，全部结果、审计表、图表、研究报告和归档包输出到 `output/course_final/`：
+[提交版 PDF](output/course_final/项目研究报告.pdf) · [可编辑正文](output/course_final/报告正文.md) · [复现说明](output/course_final/README.md) · [材料索引](output/course_final/课程要求完成情况.md)
+
+先核查已有轨迹，再按需重绘。独立重跑 920 回合请使用 `output/course_final/reproduction/source.zip` 中的冻结代码和新目录。当前工程新增了激光模块，不能接续旧版参数清单。
 
 ```powershell
-python course_run.py
-python course_audit.py
+python course_check.py --restore
 python course_report.py plots
 python -m pip install reportlab==5.1.1 imageio==2.38.2 imageio-ffmpeg==0.8.2
 python course_pdf.py
 python course_video.py
-python course_report.py pack
 ```
 
-[提交版 PDF](output/course_final/项目研究报告.pdf) · [可编辑正文](output/course_final/报告正文.md) · [复现说明](output/course_final/README.md) · [验收清单](output/course_final/课程要求完成情况.md)
+- `output/course_final/项目研究报告.md` 包括四方向开发实验（附录 A）与激光导航交叉实验（附录 C）。
+- `output/course_final/data/` 提供逐次记录、失败明细、参数、地图和配对表，`实验结果汇总.xlsx` 覆盖 920 回合。
+- `output/course_final/原始轨迹与场景.zip` 包含每步状态、控制、计算时间与场景定义。
+- `results/frontier_20261224` 与 `results/cross_20261225` 分别保留两个新增分支的原始归档及复核命令。
 
-可直接复核已有轨迹，无需再训练或重跑点云方法。重新采集数据请另建空目录，避免混用冻结记录。自动报告命令 `python course_report.py report` 只在 `tmp/course/` 生成初稿，PDF 以手工整理的正文为准。打包命令输出 `output/course_final.zip`。
-
-- `output/course_final/项目研究报告.md`：完整研究报告（含四方向专项消融汇总附录 A）
-- `output/course_final/演示视频.mp4`：1080p 高清演示视频（约 2 分 43 秒，由 `course_video.py` 从已审计轨迹渲染）
-- `output/course_final/data/`：逐回合 `episodes.csv`、汇总 `summary.csv`、配对 `paired.csv`、失败明细 `failures.csv`、`budget_failures.csv` 及冻结配置清单
-- `output/course_final/figures/`：全部结果图与轨迹图（PNG 与 SVG）
-- `output/course_final/实验结果汇总.xlsx`：公式核验的汇总工作簿
-- `output/course_final/reproduction/`：复现脚本、源码快照 `source.zip` 与说明文档
-- `output/course_final/原始轨迹与场景.zip`：920 回合原始轨迹 NPZ 与场景数据
+在制作提交包的 Git 工作区，`python course_release.py` 生成 `output/course_final.zip`，本地素材目录需包含手改课堂演示、个人报告和已应用补丁的上游代码。分开存放时用 `--assets` 指定素材所在的工程根目录。
 
 ## 测试与基线验证
 
@@ -98,7 +93,7 @@ python course_report.py pack
 & $py run.py verify
 ```
 
-未安装可选点云后端时，对应测试会跳过。
+基础环境可执行 `python run.py verify`。完整单元测试请先在 Python 3.12 下配置 NeuPAN、EXACT-MPPI、Torch 和 JAX。
 
 | 命令 | 用途 |
 | --- | --- |

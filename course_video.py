@@ -1,5 +1,7 @@
 """Render a 1080p Chinese demo video directly from the audited course traces."""
 from pathlib import Path
+import io
+from zipfile import ZipFile
 import json
 import math
 import time
@@ -316,7 +318,7 @@ def render_dark_card(writer, num_text, title, subtitle, points, duration_s, prev
             ax.text(bx + 0.02, 0.335, k, fontsize=22, fontweight="bold", color=TEAL_LIGHT, va="center")
             ax.text(bx + 0.02, 0.268, v, fontsize=11.5, color="#D6E4ED", va="center")
         ax.text(0.08, 0.115, "小组成员：蒋锦豪（DWA）  ·  石禾言（APF）  ·  肖健（点云导航）  ·  徐贤天（整体架构 / RRT / 动态避障）", fontsize=12.5, color="#E1EDF4")
-        ax.text(0.08, 0.065, "平台：IR-SIM 2.12.1 差速移动机器人  |  演示数据全部来自已审计真实轨迹（output/course_final/raw/）", fontsize=10.5, color="#91ABC0")
+        ax.text(0.08, 0.065, "IR-SIM 2.12.1    /    画面按逐步仿真记录回放。统一评测和两组激光实验分别统计。", fontsize=10.5, color="#91ABC0")
     else:
         ax.text(0.08, 0.64, num_text, fontsize=15, color=TEAL_LIGHT, fontweight="bold")
         ax.text(0.08, 0.52, title, fontsize=32, color="white", fontweight="bold")
@@ -878,6 +880,79 @@ def render_clip4b(writer):
 
 
 # ---------------------------------------------------------------------------
+def render_scan_comparison(writer):
+    """Replay three logged runs with the measured time of each cell update."""
+    root = Path("results/cross_20261225/raw")
+    variants = [
+        ("course", "astar_dwa_wide_s17", "A* + DWA", "预测 3 秒", RED),
+        ("short", "astar_dwa_wide_s17_h1.5_w0", "A* + DWA", "预测 1.5 秒", BLUE),
+        ("course", "astar_mppi_wide_s17", "A* + EXACT-MPPI", "采样控制", TEAL),
+    ]
+    fig = new_fig()
+    timer = add_chrome(fig, "CLIP 05", "只用激光找路，哪辆车会在转弯处绕圈？  ·  随机图 42002",
+                       "灰色为尚未观测的区域，深色为已探测的障碍。虚线是当前引导路线，实线是行驶轨迹。三车均使用算法种子 17。")
+    fig.text(.035, .855, "每步扫描 240 束，量程 6 米。三车起初走同一条路线，随后各自建图、重新规划。",
+             fontsize=13, color=INK)
+    items = []
+    panels = []
+    for j, (batch, tag, title, detail, color) in enumerate(variants):
+        group = "cross_" + batch
+        with ZipFile(root / (group + ".zip")) as archive:
+            blob = archive.read(f"{group}/traces/random_42002__lidar_cross__{tag}.npz")
+        with np.load(io.BytesIO(blob)) as trace:
+            states, seen, hit = trace["states"], trace["first_seen"].T, trace["first_hit"].T
+            guides = {int(t): trace[f"route_{t}"] for t in trace["route_ticks"]}
+        scene = SCENES["random_42002"]["scene"]
+        x = .034 + j * .323
+        ax = fig.add_axes([x, .201, .285, .507])
+        ax.set_xlim(0, 20)
+        ax.set_ylim(0, 20)
+        ax.set_aspect("equal")
+        ax.set_xticks([])
+        ax.set_yticks([])
+        ax.set_title(title, loc="left", color=color, fontsize=14.5, fontweight="bold", pad=11)
+        ax.set_title(detail, loc="right", color=GRAY, fontsize=10.3, pad=11)
+        grid = np.zeros((*seen.shape, 3), dtype=np.uint8)
+        current = ax.imshow(grid, origin="lower", extent=(0, 20, 0, 20), interpolation="nearest")
+        goal = ax.scatter(*scene["goal"][:2], s=175, marker="*", color=TEAL, edgecolors="white")
+        start = ax.scatter(*states[0, :2], s=42, color=INK)
+        guide, = ax.plot([], [], "--", lw=1.7, color="#907942")
+        trail, = ax.plot([], [], lw=2.4, color=color)
+        dot, = ax.plot([], [], "o", ms=9, color=color, mec="white", mew=1.2)
+        label = fig.text(x + .1425, .134, "", ha="center", fontsize=13.5, color=color, fontweight="bold")
+        items.extend((ax, art) for art in (current, goal, start, guide, trail, dot))
+        items.append((fig, label))
+        panels.append((states, seen, hit, guides, grid, current, guide, trail, dot, label))
+    items.append((fig, timer))
+    stage = BlitStage(fig, items)
+    for frame in range(int(16.5 * FPS) + 1):
+        elapsed = frame / FPS
+        t = 2.5 * elapsed if elapsed <= 12 else 30 + (elapsed - 12) * 20
+        timer.set_text(f"仿真 {t:5.1f} s    /    {2.5 if elapsed <= 12 else 20:g} 倍速")
+        for states, seen, hit, guides, grid, current, guide, trail, dot, label in panels:
+            n = min(round(t / DT), len(states) - 1)
+            grid[:] = [211, 223, 231]
+            grid[(seen >= 0) & (seen <= n)] = [250, 252, 254]
+            grid[(hit >= 0) & (hit <= n)] = [32, 57, 78]
+            current.set_data(grid)
+            route = guides[max(k for k in guides if k <= n)]
+            guide.set_data(*route.T[:2])
+            trail.set_data(*states[:n+1, :2].T)
+            dot.set_data([states[n, 0]], [states[n, 1]])
+            if n == len(states) - 1:
+                arrived = np.linalg.norm(states[-1, :2] - scene["goal"][:2]) < .3
+                label.set_text(f"{'到达' if arrived else '超时'}    {n*DT:.1f} 秒")
+                guide.set_visible(False)
+            else:
+                label.set_text(f"已观测场地    {np.mean((seen >= 0) & (seen <= n)):.0%}")
+        image = stage.render(copy=True)
+        writer.append_data(image)
+        if frame in (0, 6 * FPS, 12 * FPS, int(16.5 * FPS)):
+            save_preview(image, f"scan_{frame}")
+    write_frames(writer, image, 2 * FPS - 1)
+    plt.close(fig)
+
+
 # Main
 # ---------------------------------------------------------------------------
 def main():
@@ -896,11 +971,11 @@ def main():
             writer,
             "",
             "面向复杂静态与动态环境的\n移动机器人避障导航算法研究",
-            "基于 IR-SIM 的差速移动机器人静态 / 动态避障对比与失败分析",
+            "从已知地图避障到只用激光探索未知环境",
             [
-                ("920 回合", "统一冻结留出评测，含失败与耗时"),
-                ("11 套方案", "纯局部 → 全局引导 → 点云 → 动态重规划"),
-                ("独立审计", "Shapely 连续几何复核，全部可复现"),
+                ("920 回合", "统一评测  ·  11 种方法"),
+                ("870 回合", "激光探索与全图对照，另测极窄门"),
+                ("1,010 回合", "规划器与局部控制器交叉实验"),
             ],
             7.0,
             preview_name="intro",
@@ -919,16 +994,18 @@ def main():
         print("Rendered clip4a", round(time.perf_counter() - t0, 1), "s", flush=True)
         render_clip4b(writer)
         print("Rendered clip4b", round(time.perf_counter() - t0, 1), "s", flush=True)
+        render_scan_comparison(writer)
+        print("Rendered scan comparison", round(time.perf_counter() - t0, 1), "s", flush=True)
         render_dark_card(
             writer,
             "总结  ·  核心发现",
-            "谢谢观看",
-            "完整报告与数据见项目交付包 output/course_final/",
+            "地图信息决定了可用的导航策略",
+            "第三小组    /    完整数据、源码与交互回放见提交包",
             [
-                "U 形凹陷中纯局部方法全败；允许先背离终点即可全部脱困，A* 全局引导最快",
-                "共享路径下 EXACT-MPPI 与纯追踪均 90/90；NeuPAN 净距最大但 CPU 实时性受限",
-                "固定等待与自适应等待均 90/90 安全完成动态任务，缓存减搜 66.4% 但未必更快到达",
-                "报告：项目研究报告.md   |   数据：episodes.csv   |   汇总：实验结果汇总.xlsx",
+                "10 张 U 形图上，两种局部基线均被困。加入绕行目标后，三种改进均全部通过。",
+                "共用全图路线时，纯追踪和 EXACT-MPPI 均完成 90/90，NeuPAN 需关注决策耗时。",
+                "持续堵门时，两种策略换路后走法一致，自适应版平均多等了 0.88 秒。",
+                "只用激光时，A* 配合短窗 DWA 通过了 42002，却在另一张随机图 64007 上超时。",
             ],
             6.5,
             preview_name="outro",

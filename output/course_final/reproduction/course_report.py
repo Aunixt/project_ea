@@ -1,6 +1,5 @@
 """Create the Chinese report and course handoff from the verified ledger."""
 from course_figures import *
-import shutil,zipfile,re
 def table(cols,rows):
     return '\n| '+' | '.join(cols.split('/'))+' |\n|'+ '|'.join(['---']*len(cols.split('/')))+'|\n'+''.join('| '+' | '.join(map(str,r))+' |\n' for r in rows)+'\n'
 def pair(rows,m1,m2,kinds=K,random=True):
@@ -376,46 +375,10 @@ def snapshot(rows):
         if r['scene']=='总计' or r['group']=='动态':
             print(r['scene'],r['method'],r['success'],r['collision'],r['timeout'],r['other'],*[val(r,f,3) for f in ('path_length_m','sim_time_s','min_clearance_m','decision_mean_ms','alpha_rms','wait_s','replan_attempts','cache_hits')])
 def pack():
-    folder=root/'reproduction'
-    folder.mkdir(exist_ok=True,parents=True)
-    for name in ['course_run.py','course_audit.py','course_report.py','course_figures.py','course_video.py','course_pdf.py','course_methods.md','POINT_CLOUD.md','SOURCES.md']:
-        shutil.copyfile(name,folder/Path(name).name)
-    # The logs, workbook generator and source snapshot belong to the frozen run.
-    # Never replace them with files from a newer working tree.
-    for name in ['workbook.mjs','preflight.log','progress.log','source.zip']:
-        if not (folder/name).is_file():
-            raise FileNotFoundError(folder/name)
-    with zipfile.ZipFile(folder/'source.zip') as z:
-        assert z.testzip() is None
-        for path,digest in readjson(data/'code.json').items():
-            assert hashlib.sha256(z.read(path.replace(chr(92),'/'))).hexdigest()==digest,path
-    from course_pdf import main as make_pdf
-    make_pdf()
-    archive = root/'原始轨迹与场景.zip'
-    # Validate the frozen archive without replacing it with an incomplete run.
-    with zipfile.ZipFile(archive) as z:
-        names = set(z.namelist())
-        if z.testzip() is not None or sum(n.endswith('/row.json') for n in names) != 920:
-            raise ValueError('Incomplete trajectory archive')
-        for i in range(1,921):
-            name = f'{i:04d}/row.json'
-            row = json.loads(z.read(name))
-            trace_name = f"{i:04d}/{row['trace_id']}.npz"
-            if trace_name not in names or row['job'] != f'{i:04d}':
-                raise ValueError(name)
-        if raw.exists():
-            for name in names:
-                if (raw/name).read_bytes() != z.read(name):
-                    raise ValueError(f'Frozen trajectory differs from local copy: {name}')
-    for p in root.glob('*.md'):
-        for href in re.findall(r'\]\(([^)]+)\)',p.read_text(encoding='utf8')):
-            if '://' not in href:assert (root/href).is_file(),href
-    files=[p for p in sorted(root.rglob('*')) if p.is_file() and raw not in p.parents and p.name!='SHA256SUMS.txt']
-    (root/'SHA256SUMS.txt').write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.relative_to(root).as_posix()+'\n' for p in files),encoding='utf8')
-    with zipfile.ZipFile('output/course_final.zip','w',compression=zipfile.ZIP_DEFLATED,compresslevel=3) as z:
-        for p in files+[root/'SHA256SUMS.txt']:z.write(p,p.relative_to(root.parent))
-    with zipfile.ZipFile('output/course_final.zip') as z:assert z.testzip() is None
-    print('archive and local links verified',len(files))
+    from course_release import main as build_release
+    build_release()
+
+
 if __name__=='__main__':
     if 'pack' in sys.argv:pack()
     else:

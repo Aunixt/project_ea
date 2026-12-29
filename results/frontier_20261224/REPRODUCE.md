@@ -11,11 +11,11 @@ python -m experiments.verify_frontier --replay results/runs/frontier-replay.html
 python -m experiments.verify_frontier --deep
 ```
 
-`--deep` 逐步重建扫描记录、通行判据、整段净距、命令限制和隐藏出口对照。若本地有课程答辩归档提交 `f18e3dc655a9f3bcf7a28392bcd1d01ba80499f8`，还可加 `--match-course` 逐项比对 90 条全图基线。上述命令解压到临时目录，原始归档不变。回放提供 540 组主实验配对和 24 组极窄门配对，每一组都把一个点云策略与对应的全图记录并排显示，同一个全图回合可能被多次使用。
+`--deep` 逐步重建扫描记录、通行判据、整段净距、命令限制和隐藏出口对照。在完整仓库或提交包中可加 `--match-course` 逐项比对 90 条全图基线。上述命令解压到临时目录，原始归档不变。回放提供 540 组主实验配对和 24 组极窄门配对，每一组都把一个点云策略与对应的全图记录并排显示，同一个全图回合可能被多次使用。
 
 ## 配置仿真环境
 
-已有对应代码与补丁时跳过克隆和补丁步骤。完整后端配置沿用[课程点云复现说明](../point_cloud/README.md)。示例中的 `py -3.12` 可换成已安装的 Python 3.12 可执行文件路径。
+已有对应代码与补丁时跳过克隆和补丁步骤。完整后端配置沿用[课程点云复现说明](../../POINT_CLOUD.md)。示例中的 `py -3.12` 可换成已安装的 Python 3.12 可执行文件路径。
 
 ```powershell
 git -c core.autocrlf=false clone --no-checkout https://github.com/caseypen/EXACT-mppi.git ../EXACT-mppi

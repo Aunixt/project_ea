@@ -1,6 +1,8 @@
 # 移动机器人导航实验包
 
-先读 [项目研究报告 PDF](项目研究报告.pdf)（正文 7 页，贡献与来源另附 1 页）。需要修改时编辑 [正文](报告正文.md)。[长版报告](项目研究报告.md) 提供参数、分场景表、失败分析和分支消融。[验收清单](课程要求完成情况.md) 可定位对应材料。汇报图片分别提供 PNG 与 SVG，文件名相同。请整包解压后打开 Markdown，保留相对路径。表格中的回合号对应轨迹包内的四位数字目录。
+先读 [项目研究报告 PDF](项目研究报告.pdf)（正文 8 页，贡献与来源另附 1 页）。需要修改时编辑 [正文](报告正文.md)。[长版报告](项目研究报告.md) 提供参数、分场景表、失败分析和分支消融。[验收清单](课程要求完成情况.md) 可定位对应材料。请整包解压后打开 Markdown，保留相对路径。表格中的回合号对应轨迹包内的四位数字目录。
+
+激光新增实验的逐回合 CSV、原始压缩包和独立复核程序与统一评测分开保存。详见[探索记录](../../results/frontier_20261224/README.md)、[交叉记录](../../results/cross_20261225/README.md)和长版附录 C。重放统一评测请在工程根目录运行 `python course_check.py --restore`。`实验结果汇总.xlsx` 和 `data/` 只覆盖 920 个统一评测回合。
 
 ## 阅读数据
 
@@ -14,12 +16,11 @@
 
 ## 从源代码复现
 
-使用 Windows 与 Python 3.12。已配置的本机使用 `conda activate ml`。新机器请解压 `reproduction/source.zip` 至空目录，按 POINT_CLOUD.md 中指定提交下载两套上游源码并应用补丁。以 environment.json 中实际版本为准。实跑使用同一个环境，NumPy 2.5.3、SciPy 1.18.1、Torch 2.10.0、JAX 0.12.1，CPU 执行。NeuPAN 上游指定的 SciPy 范围更窄，当前组合只对本组测试范围做过验证。将适配后 NeuPAN 仓库根目录和 EXACT-MPPI 的 EXACT_MPPI_core 目录同时加到 PYTHONPATH。Windows 下若 diffcp 1.1.9 没有二进制包，使用 Ninja 和 MinGW-w64 构建。先通过后端专项测试再开始长实验。
+使用 Windows 与 Python 3.12。新机器请解压 `reproduction/source.zip` 至空目录，按 POINT_CLOUD.md 中指定提交下载两套上游源码并应用补丁。以 environment.json 中实际版本为准。实跑使用同一个环境，NumPy 2.5.3、SciPy 1.18.1、Torch 2.10.0、JAX 0.12.1，CPU 执行。NeuPAN 上游指定的 SciPy 范围更窄，当前组合只对本组测试范围做过验证。将适配后 NeuPAN 仓库根目录和 EXACT-MPPI 的 EXACT_MPPI_core 目录同时加到 PYTHONPATH。Windows 下若 diffcp 1.1.9 没有二进制包，使用 Ninja 和 MinGW-w64 构建。先通过后端专项测试再开始长实验。
 
-把 reproduction 内的六个 course_*.py 和 course_methods.md 复制至解压后的工程根目录。以同一工程路径执行以下命令。源代码包不含 Git 历史，运行器会记录快照版本标识。
+将工程根目录的 `course_run.py`、`course_audit.py`、`course_report.py`、`course_figures.py`、`course_methods.md` 复制到解压后的新目录。使用包内后端时保持原来的绝对路径。以同一工程路径执行以下命令。源代码包不含 Git 历史，运行器会记录快照版本标识。
 
 ```powershell
-conda activate ml
 python -m unittest discover -s tests
 python run.py verify
 python run.py demo --scene u_shape --seed 42000 --method astar_dwa
@@ -36,15 +37,15 @@ python course_report.py plots
 
 制图依赖 Matplotlib 3.11、微软雅黑字体和 Shapely。course_report.py plots 生成统计、图形与 tmp/course/book.json。运行工作簿生成器需要可导入 @oai/artifact-tool 的 Node 环境，将 workbook.mjs 放在安装该包的目录下，从工程根目录调用。报告正文基于冻结的 920 回合数据编写。修改数据后需复核文字与表格。自动生成的长版初稿写入 tmp/course/报告自动初稿.md，保留本包内人工修订的长版。
 
-### 导出 PDF、视频及提交包
+### 导出 PDF 和视频
 
-将整个 course_final 文件夹放入工程 output/ 下，再把轨迹解压至 raw/。在 Windows 上使用微软雅黑，另安装报告和视频导出依赖。运行下列命令时以工程根目录为当前目录。
+在完整实验工程的根目录运行以下命令。图表排版使用 Windows 微软雅黑字体。视频第 5 部分还读取 `results/cross_20261225/raw`。请以工程根目录中的最新版脚本为准，`reproduction/source.zip` 仅用于还原当时的 920 回合评测环境。
 
 ```powershell
 python -m pip install reportlab==5.1.1 imageio==2.38.2 imageio-ffmpeg==0.8.2
+python course_check.py --restore
 python course_pdf.py
 python course_video.py
-python course_report.py pack
 ```
 
-已有视频时可跳过视频渲染。打包会复用本次实验的源码快照、工作簿、生成器与运行日志，重新导出 PDF 并生成 SHA256SUMS.txt。要定位失败，可在 data/failures.csv 找到回合号，在原始轨迹压缩包中打开同号目录。
+生成文件位于 `output/course_final`。原始轨迹按四位编号存放，`data/failures.csv` 可定位所有失败。激光实验按批次与轨迹编号定位，交叉组的原始参数在每个 `raw/*.zip` 的 `episodes.csv` 和 `design.json` 中。
