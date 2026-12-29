@@ -4,9 +4,9 @@
 
 ## 课程实验与报告
 
-[第三小组研究报告（PDF）](output/course_final/项目研究报告.pdf) 包含 7 页正文与 1 页贡献和来源附录。正式实验冻结于 `d036511`，对比 11 种方法，保留 920 个回合的全部成功和失败记录。
+[第三小组研究报告（PDF）](output/course_final/项目研究报告.pdf) 共 8 页正文、1 页贡献和来源附录。`d036511` 的 11 种方法、920 个统一评测回合独立保存。两批激光扩展分别收录 870 个探索与全图对照回合、36 个极窄门测试，以及 1,010 个规划器与控制器交叉回合。多批复用地图与部分轨迹，不能直接相加计算到达率。
 
-本分支 `experiment/course-final` 保存完整数据、长版分析、演示视频和复现脚本。运行 `python course_audit.py` 可复核已有轨迹，`python course_pdf.py` 导出报告，`python course_report.py pack` 生成提交包。具体环境见[复现说明](output/course_final/README.md)。
+[实验包说明](output/course_final/README.md)提供统一评测的配置、数据和图表。扩展见[激光探索](results/frontier_20261224/README.md)及[交叉对照](results/cross_20261225/README.md)。在本目录执行 `python course_check.py` 复核三组实验，追加 `--deep` 重建全部扫描。用 `--restore` 从归档恢复统一评测的 920 条轨迹供制图。核查程序不会覆盖不同内容的本地轨迹。
 
 ## 快速开始
 
@@ -31,10 +31,23 @@ $py = '.\.venv\Scripts\python.exe'
 | `rrt_connect`、`rrt_guided` | 双向采样规划与纯追踪，后者增加窄门引导和自适应限速 |
 | `rrt_online`、`rrt_cached` | 动态避障与在线重规划，后者比较等待和绕行成本并复用候选路径 |
 | `neupan`、`exact_mppi` | 静态点云导航，需按[独立环境说明](POINT_CLOUD.md)安装 |
+| `frontier_mppi` | 用当前激光和历史扫描建立栅格，RRT-Connect 寻找探索路线，EXACT-MPPI 控制 |
+| `lidar_cross` | 在同一观测接口下交叉选择 A*、RRT 和 DWA、APF、EXACT-MPPI |
 
 只有 `rrt_online` 与 `rrt_cached` 使用移动障碍物的当前位置和速度预测短期冲突，决定避让、等待或重新规划。它们复用 DWA 的采样与制动检查，并额外对移动障碍评分，默认预测 2 秒。
 
 独立 DWA、APF 系列、`rrt_connect` 和 `rrt_guided` 可以在动态场景运行，但决策不考虑移动障碍物。仿真器仍会判定碰撞。NeuPAN 和 EXACT-MPPI 的当前接入版本仅接受静态地图。
+
+## 未知静态地图的激光导航
+
+算法知道边界、位姿与目标，障碍布局由每步扫描获得。以下第一例仅需基础环境，第二例还需 [EXACT-MPPI](POINT_CLOUD.md)。默认不显示窗口，添加 `--show --show-path` 可查看实时引导。请为每次对照指定空目录。
+
+```powershell
+& $py run.py demo --method lidar_cross --route-search astar --local-control dwa --dwa-horizon 1.5 --scene random --seed 42002 --algorithm-seed 17 --output results/runs/scan-demo
+& $py run.py demo --method frontier_mppi --scene random --seed 42001 --algorithm-seed 17 --output results/runs/frontier-demo
+```
+
+参数和控制接口见 [frontier_mppi](navlab/methods/frontier_mppi/README.md) 与 [lidar_cross](navlab/methods/lidar_cross/README.md)。全图 DWA 使用 `--horizon`，激光 DWA 使用 `--dwa-horizon`。在新环境运行所有点云测试前，需要同时准备两套后端并配置导入路径。
 
 ## 演示与比较
 
