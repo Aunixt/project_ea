@@ -2,6 +2,12 @@
 
 四组导航算法共用 IR-SIM 差速机器人、地图与评测接口。默认无窗口运行。建议先用 `astar_dwa` 体验静态绕障，再用 `rrt_cached` 观察动态堵门时的等待和绕行。
 
+## 课程实验与报告
+
+[第三小组研究报告（PDF）](output/course_final/项目研究报告.pdf) 包含 7 页正文与 1 页贡献和来源附录。正式实验冻结于 `d036511`，对比 11 种方法，保留 920 个回合的全部成功和失败记录。
+
+在本地检出 `experiment/course-final` 分支，可在 `output/course_final/` 查阅完整数据、长版分析、演示视频和复现说明。运行 `python course_audit.py` 可独立复核保存的轨迹。该分支的 `course_pdf.py` 从可编辑正文导出报告，`course_report.py pack` 生成提交包。
+
 ## 快速开始
 
 在仓库根目录打开 PowerShell，使用 Python 3.13。
