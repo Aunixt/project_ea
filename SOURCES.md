@@ -28,3 +28,10 @@ AI 协助梳理作业要求、搭建环境、编写并重构仿真和算法代�
 - [EXACT-MPPI 论文](https://arxiv.org/abs/2605.29663) 与 [caseypen/EXACT-mppi](https://github.com/caseypen/EXACT-mppi/tree/fcd3989eecb2f26e113dfe81ec192895301e558e)。使用 Map 3 参数模板和 JAX 核心。`circle.patch` 增加圆形距离、预测速度约束、配对转向采样和满速候选。
 
 两份补丁中的上游代码及其修改沿用上游 GPLv3 许可，见 [NeuPAN 许可](https://github.com/hanruihua/NeuPAN/blob/d225c3862654ade30ccd19455997f615a689a670/LICENSE) 和 [EXACT-MPPI 许可](navlab/methods/GPL-3.0.txt)。AI 协助适配接口、生成补丁、训练与评测脚本、运行仿真、汇总数据、编写测试和说明。见[安装与运行](POINT_CLOUD.md)。
+
+
+## 新增激光实验
+
+`feature/lidar-frontier-mppi` 的 `22e8740` 与 `feature/lidar-planner-cross` 的 `f9e29a2` 由组内点云方向开发，后者包含前者。小组实现 `frontier_mppi/`、`lidar_cross/`、`experiments/frontier_*`、`experiments/cross_*` 和两套归档验证器。使用同帧激光驱动栅格建图、在线搜索和局部控制。A*、RRT、势场与 DWA 在本组方法上扩展。EXACT-MPPI 沿用上述上游版本和圆形车体补丁。合并时保留既有轨迹计数、动态障碍物逻辑和命令行参数。
+
+AI 辅助范围包含代码集成、脚本测试、轨迹复核、报告起草及排版、图表、视频与归档校验。分工和局限见报告附录。
