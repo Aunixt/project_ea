@@ -58,6 +58,12 @@ class DWA:
         self.no_safe_steps = 0
         self.candidate_counts = (0, 0, 0)
 
+    def obstacle_clearance(self, points):
+        return clearance(points, self.scene.rectangles)
+
+    def waypoint_visible(self, position, point):
+        return line_clear(position, point, self.scene.rectangles, 0.12)
+
     def target(self, state):
         if self.path is None:
             return np.asarray(self.scene.goal[:2])
@@ -70,7 +76,7 @@ class DWA:
             distance = np.linalg.norm(point - position)
             if distance > self.p.lookahead:
                 break
-            if line_clear(position, point, self.scene.rectangles, 0.12):
+            if self.waypoint_visible(position, point):
                 target = point
                 if distance < nearest_distance:
                     nearest_distance = distance
@@ -107,9 +113,9 @@ class DWA:
         travel = DT * linear
         offsets = travel[..., None] * np.stack([np.cos(angles), np.sin(angles)], axis=-1)
         positions = state[:2] + np.cumsum(offsets, axis=1)
-        end = clearance(positions, self.scene.rectangles)
+        end = self.obstacle_clearance(positions)
         start = np.empty_like(end)
-        start[:, 0] = clearance(state[:2], self.scene.rectangles)
+        start[:, 0] = self.obstacle_clearance(state[:2])
         start[:, 1:] = end[:, :-1]
         # Clearance is 1-Lipschitz. The two endpoint bounds cover each swept segment.
         lower_bound = (start + end - travel) / 2
@@ -157,7 +163,7 @@ class DWA:
         candidates = np.column_stack([linear.ravel(), angular.ravel()])
 
         trajectories, headings = self._predict(state, candidates)
-        free_distance = np.min(clearance(trajectories, self.scene.rectangles), axis=1)
+        free_distance = np.min(self.obstacle_clearance(trajectories), axis=1)
         safe = np.flatnonzero(free_distance > self.p.safety_margin)
         clear_count = safe.size
         if safe.size:

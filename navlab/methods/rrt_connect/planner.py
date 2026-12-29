@@ -129,6 +129,19 @@ def rrt_connect(scene, parameters=None, seed=None, *, adaptive=False, feedback=T
     rng = np.random.default_rng(scene.seed if seed is None else seed)
     start, goal = np.asarray(scene.start[:2], float), np.asarray(scene.goal[:2], float)
     space = SweptDisc(scene.rectangles, p.path_margin)
+    preferred = SweptDisc(scene.rectangles, p.path_margin+p.cruise_speed*DT)
+    return connect_in_space(start, goal, p, rng, space, preferred, adaptive=adaptive,
+                            feedback=feedback, guided=guided, stats=stats)
+
+
+def connect_in_space(start, goal, p, rng, space, preferred, *, adaptive=False,
+                     feedback=True, guided=False, stats=None, sample_free=None,
+                     validate_shortcut=False):
+    """Shared tree expansion and shortcutting with caller-supplied edge checks.
+
+    Map-based passage detection requires rectangle geometry. Grid callers set
+    passage_bias to zero and provide a sampler over observed traversable cells.
+    """
     if not space.clear(start, start) or not space.clear(goal, goal):
         raise PlanningFailure("Start/goal violates inflated-map clearance")
     if math.dist(start, goal) < 1e-12:
@@ -143,7 +156,6 @@ def rrt_connect(scene, parameters=None, seed=None, *, adaptive=False, feedback=T
     # Spend at most 10% of the same iteration budget on this preference.
     # Every edge already grown remains valid when the extra margin is lifted.
     reserve = p.cruise_speed*DT
-    preferred = SweptDisc(scene.rectangles, p.path_margin+reserve)
     prefer_steps = p.max_iterations // 10
     if not preferred.clear(start, start) or not preferred.clear(goal, goal):
         prefer_steps = 0
@@ -204,7 +216,7 @@ def rrt_connect(scene, parameters=None, seed=None, *, adaptive=False, feedback=T
             else:
                 sample = passages[int(rng.random()*len(passages))]
         else:
-            sample = rng.uniform(0, 20, 2)
+            sample = rng.uniform(0, 20, 2) if sample_free is None else sample_free(rng)
         index = active.nearest(sample) if approach is None else parent
         # A prechecked approach can use CONNECT instead of waiting for
         # repeated random draws. Each step is still bounded and checked.
@@ -246,5 +258,14 @@ def rrt_connect(scene, parameters=None, seed=None, *, adaptive=False, feedback=T
                 route = active.branch(index) + other.branch(opposite)[-2::-1]
                 if active is trees[1]:
                     route.reverse()
-                return _shortcut(route, preferred.clear)
+                trimmed = _shortcut(route, preferred.clear)
+                if validate_shortcut:
+                    # A shorter subsegment changes the sample locations on an
+                    # otherwise unchanged grid edge. Recheck the whole polyline,
+                    # including residual sides, in its execution direction.
+                    for candidate in (trimmed, np.asarray(route)):
+                        if all(space.clear(a, b) for a, b in zip(candidate, candidate[1:])):
+                            return candidate
+                    raise PlanningFailure("Postprocessed route violates the grid mask")
+                return trimmed
     raise PlanningFailure(f"RRT-Connect exhausted {p.max_iterations} iterations")
