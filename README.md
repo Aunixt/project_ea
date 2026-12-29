@@ -2,7 +2,11 @@
 
 本项目基于 `IR-SIM 2.12.1` 实现并对比四组差速移动机器人避障导航方法，共用统一的地图生成、运动约束、动态障碍调度与评测接口。默认无窗口运行。建议先用 `astar_dwa` 体验静态绕障，再用 `rrt_cached` 观察动态堵门时的等待和绕行。
 
-当前统一算法实现对应主线提交 `d036511`；正式 920 回合评测与报告生成脚本（`course_*.py`、`course_methods.md`）保存在 `experiment/course-final` 分支。
+## 课程实验与报告
+
+[第三小组研究报告（PDF）](output/course_final/项目研究报告.pdf) 包含 7 页正文与 1 页贡献和来源附录。正式实验冻结于 `d036511`，对比 11 种方法，保留 920 个回合的全部成功和失败记录。
+
+本分支 `experiment/course-final` 保存完整数据、长版分析、演示视频和复现脚本。运行 `python course_audit.py` 可复核已有轨迹，`python course_pdf.py` 导出报告，`python course_report.py pack` 生成提交包。具体环境见[复现说明](output/course_final/README.md)。
 
 ## 快速开始
 
