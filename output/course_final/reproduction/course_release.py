@@ -113,14 +113,28 @@ def collect_history(put):
     for name in ("APF_REPORT.md","apf_experiment.py","apf_verify.py"):
         source = git("show","0ca922d:"+name)
         if name == "APF_REPORT.md":
-            source = source.replace(b"](navlab/methods/apf/README.md)", b"](../../project/navlab/methods/apf/)").replace(
+            source = source.replace(b"](navlab/methods/apf/README.md)", b"](README.md)").replace(
                 b"](SOURCES.md#", b"](../../project/SOURCES.md#")
         put(folder+"APF/"+name, source)
+    review = ROOT/"results/apf_recheck_0ca922d"
+    put(folder+"APF/README.md", (review/"README.md").read_bytes())
+    put(folder+"APF/source.zip", (review/"source.zip").read_bytes())
+    for batch in ("primary", "extra"):
+        archive = (review/(batch+".zip")).read_bytes()
+        put(folder+"APF/"+batch+".zip", archive)
+        with ZipFile(io.BytesIO(archive)) as z:
+            check = json.loads(z.read(batch+"/verification.json"))
+            rows = records(z.read(batch+"/episodes.csv"))
+            require(check["passed"] and len(rows) == check["episodes"] == 150, batch)
+            require(all(r["parameters_json"] and (int(r["success"]) or r["failure_reason"])
+                        and batch+"/traces/"+r["trace_id"]+".npz" in z.namelist() for r in rows), batch)
+            for name in ("episodes.csv", "summary.csv", "pairs.csv"):
+                put(folder+"APF/"+batch+"/"+name, z.read(batch+"/"+name))
     put(folder+"README.md", """# 开发期实验
 
 长版报告附录 A 中的开发结果与课堂统一评测分开统计。这里保留各分支可查的原始表或说明。历史脚本需使用对应提交的接口。
 
-- APF（0ca922d）保留组员提交的分析及生成、复核脚本。原分支没有单独提交 50 张追加随机图的逐次 CSV，统一评测的 APF 逐次记录见工程 data 表。
+- APF（0ca922d）保留组员的[实验简报](APF/APF_REPORT.md)、[源码和复核说明](APF/README.md)。[原设计复跑](APF/primary/episodes.csv)与[追加 50 张随机图复跑](APF/extra/episodes.csv)均为提交前按原脚本重新生成的逐次表，计时只代表复跑环境。
 - DWA（2c66694）包括预测时域、路径偏离及固定状态对照。
 - RRT（c124048）包括四批专项实验。p1 和 p2 中的 4,800 次几何搜索与 1,460 条开发仿真分开计数，追加对照保留在各自子目录。
 - 点云（5592d32）包括同速、延迟、配对和静态实验表。训练脚本及摘要来自原分支，使用时按原目录结构放入 navlab/methods/neupan/。

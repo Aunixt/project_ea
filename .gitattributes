@@ -1,3 +1,14 @@
 navlab/methods/*/*.patch text eol=lf -whitespace
 navlab/methods/neupan/model/*.pth binary
 *.pdf binary
+
+# The report directory has a byte-level checksum manifest on every OS.
+output/course_final/*.md text eol=lf
+output/course_final/SHA256SUMS.txt text eol=lf
+output/course_final/data/*.csv text eol=lf
+output/course_final/data/*.json text eol=lf
+output/course_final/figures/**/*.svg text eol=lf
+output/course_final/reproduction/*.py text eol=lf
+output/course_final/reproduction/*.md text eol=lf
+output/course_final/reproduction/*.log text eol=lf
+output/course_final/reproduction/*.mjs text eol=lf
