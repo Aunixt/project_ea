@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>谁看得见前面的路？ · RRT-Connect 对照回放</title>
+<style>
+*{box-sizing:border-box}body{background:#eef2f4;color:#173648;font:14px/1.45 "Microsoft YaHei",sans-serif;
+margin:0;font-variant-numeric:tabular-nums}main{width:min(1060px,96%,calc(100vh * 1.48));margin:0 auto;padding:21px 0}
+header,.row,.playbar,nav,.legend,.data{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:14px}h1,h2,p{margin:0}h1{font-size:23px;letter-spacing:1px}
+h2{font-size:17px}aside,p{color:#586c79}p{margin-top:5px}.cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+article,.playbar{background:#fff;border:1px solid #dae1e5;border-radius:14px;padding:15px 19px}
+article .row{justify-content:space-between}article{min-width:0}canvas{display:block;margin:12px auto;width:100%;
+max-width:clamp(320px,calc(100vh - 351px),500px);border:1px solid #a4b6bc;border-radius:5px}
+.data{justify-content:space-between;font-size:13px;gap:6px;color:#496372}b{color:#153548}small{font-size:13px}
+button,select{border:1px solid #b7c7ce;background:#fff;border-radius:7px;padding:7px 9px;cursor:pointer;color:inherit;font:inherit}
+button:hover,select:hover{border-color:#196471}#play{min-width:75px;background:#12675f;color:white;border:none}
+.playbar{margin-top:12px;gap:14px;padding:12px 16px}input[type=range]{flex:1;min-width:110px;accent-color:#11766c}
+input{accent-color:#11766c;vertical-align:middle}#time{min-width:100px;text-align:right}
+.legend{gap:12px 19px;font-size:13px;margin:11px 0}.legend i{display:inline-block;width:12px;height:12px;
+background:var(--bg);margin-right:6px;border-radius:3px;vertical-align:-1px}
+#note{color:#255b61;font-size:14px}#rightInfo{color:#137068}#leftInfo{color:#b8551a}
+@media(max-width:720px){.cards{grid-template-columns:1fr}.data{font-size:12px}main{width:94%}
+.playbar{position:sticky;bottom:0;gap:6px;box-shadow:0 0 10px #0001}button,select{padding:6px}h1{font-size:19px}}
+</style>
+<main>
+<header>
+<div><h1>全图规划与点云探索</h1><p>RRT-Connect　/　EXACT-MPPI　·　20 × 20 m</p></div>
+<nav>
+<select id="scene" aria-label="选择地图"></select>
+<select id="seed" aria-label="算法种子"></select>
+<select id="policy" aria-label="点云策略"></select>
+<label><input id="show" type="checkbox">叠加真值轮廓</label>
+</nav>
+</header>
+<div class="cards">
+<article><div class="row"><h2>已知全图</h2><b id="leftInfo"></b></div>
+<canvas width="800" height="800" id="known" aria-label="已知全图机器人轨迹"></canvas><div class="data" id="leftData"></div></article>
+<article><div class="row"><h2>只用点云</h2><b id="rightInfo"></b></div>
+<canvas width="800" height="800" id="online" aria-label="逐步建图及探索轨迹"></canvas><div class="data" id="rightData"></div></article>
+</div>
+<div class="playbar">
+<button id="play">播放</button><button id="reset">回起点</button>
+<input type="range" id="tick" aria-label="仿真时间" min="0" max="1" value="0" step="1">
+<b id="time"></b>
+<select id="speed" aria-label="播放倍速"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option><option value="8">8×</option></select>
+<button id="next">下次规划</button>
+</div>
+<div class="legend">
+<span><i style="--bg:#c8d4dd"></i>未知</span><span><i style="--bg:#344a59"></i>障碍物或命中点</span>
+<span><i style="--bg:#08796d"></i>点云版轨迹</span><span><i style="--bg:#cf681e"></i>全图版轨迹</span>
+<span style="color:#6242ac">┄ RRT 引导　◇ 临时目标　× 边界点</span>
+<span style="color:#a22f48">◎ 终点</span>
+</div>
+<div id="note" role="status">载入记录中…</div>
+<aside>每格 2 m。左图从起步时已知全部障碍物，右图仅显示该时刻累积的观测。勾选的轮廓只供回放查看。下方统计覆盖整个回合，时间轴为仿真时间。</aside>
+</main>
+<script>
+"use strict";
+const cases=/*CASES*/[];
+const $=id=>document.getElementById(id);
+const names={original:'原图',holdout:'新随机图',trap:'深 U 形',slalom:'三道交错门',detour:'长盲巷',narrow:'窄门',u_shape:'U 形',random:'随机图',
+  fork_top:'同起点 · 上出口',fork_bottom:'同起点 · 下出口',fork_middle:'同起点 · 中出口'};
+const kindName=c=>names[c.suite]||names[c.kind]||c.kind;
+const policies={wide:'宽通道优先',basic:'初版',lookahead:'绕行估计',steady:'航向偏好',grid10:'10 cm 栅格',grid05:'5 cm 栅格'};
+const reasons={planning_failure:'初始规划失败',timeout:'超时',timeout_stalled:'停滞超时',collision:'碰撞'};
+const key=c=>c.suite==='gate'?'极窄门 '+c.width+' m · 诊断':kindName(c)+' '+c.map+' · '+c.range+' m';
+const options=(id,list)=>$(id).replaceChildren(...list.map(([value,label])=>new Option(label,value)));
+options('scene',[...new Set(cases.map(key))].map(k=>[k,k]));
+let rec, job=0, playing=false, pos=0, last=0, speed=2;
+const buffer=document.createElement('canvas'),ctx=buffer.getContext('2d');
+const ints=s=>new Int16Array(Uint8Array.from(atob(s),ch=>ch.charCodeAt(0)).buffer);
+function stop(){playing=false; $('play').textContent='播放';}
+function metrics(d,id) {
+  const time=(d.states.length-1)/10;
+  if(!time&&d.reason){$(id+'Data').textContent='全图路径未找到，未进入控制循环。';return;}
+  $(id+'Data').innerHTML=[(d.reason?'结束 ':'到达 ')+time.toFixed(1)+' s','路程 '+d.length.toFixed(2)+' m',
+      '最小净距 '+d.gap.toFixed(3)+' m','P95 '+d.timing.toFixed(1)+' ms'].map(v=>'<span>'+v+'</span>').join('');
+}
+async function load(change=true) {
+  const id=++job; stop(); rec=null;
+  let group=cases.filter(c=>key(c)===$('scene').value);
+  if(change) {
+    const previous=$('seed').value;
+    options('seed',[...new Set(group.map(c=>c.seed))].map(seed=>[seed,'种子 '+seed]));
+    if(group.some(c=>c.seed===+previous)) $('seed').value=previous;
+    options('policy',[...new Set(group.map(c=>c.policy))].map(p=>[p,policies[p]]));
+  }
+  const c=group.find(c=>c.seed===+$('seed').value&&c.policy===$('policy').value);
+  const compressed=Uint8Array.from(atob(c.data),x=>x.charCodeAt(0));
+  const raw=await new Response(new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
+  if(id!==job)return;
+  rec=raw; const d=rec.online;
+  d.seen=ints(d.first_seen);d.hit=ints(d.first_hit);
+  buffer.width=buffer.height=d.n;
+  $('tick').max=Math.max(rec.known.states.length,d.states.length)-1;
+  metrics(rec.known,'left');metrics(d,'right');
+  seek(Math.floor(+$('tick').max*.45));
+}
+function seek(t) {
+  if(!rec)return;
+  pos=Math.max(0,Math.min(t,+$('tick').max));
+  const i=Math.floor(pos);$('tick').value=i;
+  $('time').textContent=(i/10).toFixed(1)+' / '+(+$('tick').max/10).toFixed(1)+' s';
+  const visible=rec.online.routes.filter(r=>r.t<=i);
+  const route=visible.at(-1);
+  draw('known',i,null); const fraction=draw('online',i,route);
+  const why={initial:'首次建图',retry:'重新搜索',stall:'检测到停滞',extend:'延伸路线',blocked:'原路线受阻'};
+  $('note').textContent='右图已观测 '+fraction+'% 的场地。'+(route?
+      '第 '+visible.length+' / '+rec.online.routes.length+' 次规划发生在 '+(route.t/10).toFixed(1)+' s。'+
+      why[route.reason]+(route.target?'，在已知区域内连接终点。':'，选择靠近边界的临时目标。'):'尚未找到可行路线。');
+}
+function draw(which,t,route){
+  const d=rec[which],online=which==='online',k=Math.min(t,d.states.length-1),p=d.states[k];
+  const g=$(which).getContext('2d'),color=online?'#08796d':'#cf681e',purple='#6242ac';
+  g.setTransform(1,0,0,1,0,0);g.fillStyle='#f8fafb';g.fillRect(0,0,800,800);
+  let seen=0;
+  if(online){
+    const image=ctx.createImageData(d.n,d.n),a=new Uint32Array(image.data.buffer);
+    for(let j=0;j<a.length;j++){
+      const known=d.seen[j]>=0&&d.seen[j]<=k;
+      if(known)seen++;
+      a[j]=!known?0xffddd4c8:(d.hit[j]>=0&&d.hit[j]<=k?0xff594a34:0xfffbfaf8);
+    }
+    ctx.putImageData(image,0,0);g.imageSmoothingEnabled=false;g.drawImage(buffer,0,0,800,800);
+  }
+  g.setTransform(40,0,0,-40,0,800);g.lineJoin='round';g.lineCap='round';
+  function line(points,col,width,dash=[]){
+    if(points.length<2)return;g.strokeStyle=col;g.lineWidth=width;g.setLineDash(dash);
+    g.beginPath();for(let i=0;i<points.length;i++)g.lineTo(points[i][0],points[i][1]);g.stroke();g.setLineDash([]);
+  }
+  function dot([x,y],r,fill,stroke='#fff',lw=.07){
+    g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=fill;g.fill();
+    g.strokeStyle=stroke;g.lineWidth=lw;g.stroke();
+  }
+  for(let j=2;j<20;j+=2){line([[j,0],[j,20]],'#78909f35',.025);line([[0,j],[20,j]],'#78909f35',.025);}
+  for(const [x,y,w,h] of rec.scene.rectangles){
+    if(!online){g.fillStyle='#344a59';g.fillRect(x-w/2,y-h/2,w,h);}
+    else if($('show').checked){g.strokeStyle='#607684';g.lineWidth=.045;g.setLineDash([.12,.09]);g.strokeRect(x-w/2,y-h/2,w,h);g.setLineDash([]);}
+  }
+  if(online&&route){
+    line(route.path,purple,.083,[.23,.14]);
+    if(!route.target){
+      const [x,y]=route.path.at(-1),[u,v]=route.edge;
+      line([[x-.26,y],[x,y+.26],[x+.26,y],[x,y-.26],[x-.26,y]],purple,.09);
+      for(const h of [-.14,.14])line([[u-.14,v+h],[u+.14,v-h]],purple,.083);
+    }
+  } else if(!online)line(d.path,purple,.083,[.23,.14]);
+  line(d.states.slice(0,k+1),color,.136);
+  dot(rec.scene.start,.15,'#fff',color);
+  dot(rec.scene.goal,.3,'#fff','#a22f48',.08);dot(rec.scene.goal,.12,'#a22f48','#a22f48',.01);
+  dot(p,.2,color,'#fff',.07);line([p,[p[0]+Math.cos(p[2])*.42,p[1]+Math.sin(p[2])*.42]],color,.083);
+  $(online?'rightInfo':'leftInfo').textContent=k===d.states.length-1?(reasons[d.reason]||d.reason||'已到达'):
+        (!online?'跟踪全局路线':route?(route.target?'驶向终点':'探索边界'):'等待路线');
+  return (seen*100/(d.n*d.n)).toFixed(1);
+}
+function loop(now) {
+  if(playing){
+    seek(pos+(now-last)*speed/100);if(pos>=+$('tick').max)stop();
+  }
+  last=now;requestAnimationFrame(loop);
+}
+$('play').onclick=()=>{if(!rec)return;if(playing)return stop();if(pos>=+$('tick').max)seek(0);playing=true;$('play').textContent='暂停';last=performance.now()};
+$('tick').oninput=()=>{stop();seek(+$('tick').value)};
+$('reset').onclick=()=>{stop();seek(0)};
+$('next').onclick=()=>{if(!rec)return;stop();seek(rec.online.routes.find(r=>r.t>pos)?.t??+$('tick').max)};
+$('show').onchange=()=>seek(pos);
+$('speed').onchange=()=>speed=+$('speed').value;
+$('scene').onchange=()=>load();$('seed').onchange=()=>load(false);
+$('policy').onchange=()=>load(false);
+if(cases.length){
+  $('scene').value=key(cases.find(c=>c.map===42001)||cases[0]);
+  load().catch(e=>$('note').textContent='请使用支持 gzip 解压的新版浏览器打开。'+e);
+  requestAnimationFrame(loop);
+}
+</script>
+</html>
